@@ -23,6 +23,7 @@ Astro собирает каждую страницу на английском (
 - Избранные проекты и примеры — `src/components/projects.astro`. Остальные проекты — `src/data/projects.ts`.
 - [Скриншот из репозитория GitHome](https://github.com/js2me/githome/blob/main/docs/screenshots/code-review.webp) хранится в `src/assets/githome-code-review.webp`.
 - Скриншоты [Paseo Browser](https://github.com/js2me/paseo-browser/blob/main/assets/native-desktop.png) и [Paseo Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/desktop.png), а также [значок Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/icon.svg) хранятся в `src/assets/`. Описания плагинов — в `src/data/projects.ts`.
+- Скриншот `src/assets/volkino-home.webp` снят в [VolKino](https://github.com/js2me/Volkino/tree/b0a84cac53baa6064bfcbaf6fce30b4d51186028) на экране «Подборки» в обычной теме. Для съёмки использовались `npm run dev:mock`, встроенный тестовый каталог и окно 1920×1080. Значок взят из `app/icon-large.png`.
 - Логотипы взяты из репозиториев [GitHome](https://github.com/js2me/githome/blob/main/resources/githome-mark.svg), [mobx-web-api](https://github.com/js2me/mobx-web-api/blob/master/docs/public/logo.png) и [swagger-typescript-api](https://github.com/acacode/swagger-typescript-api/blob/feat/typescript-fetch-compiler/pages/public/logo.png).
 - Список публикаций — `src/data/blog.ts`. Страницы собственных постов — `src/pages/[...lang]/blog/`.
 - Резюме — `public/cv.pdf`. Фотографии — `public/me.jpg` и `public/me-small.jpg`.

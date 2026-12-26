@@ -9,6 +9,8 @@ import gitHomeLogo from '../assets/githome.svg';
 import mobxLogo from '../assets/mobx-web-api.png';
 import gitHomeReview from '../assets/githome-code-review.webp';
 import pulseLogo from '../assets/paseo-pulse.svg';
+import volKinoLogo from '../assets/volkino.png';
+import volKinoHome from '../assets/volkino-home.webp';
 import { swagger, getOtherProjects, getPaseoPlugins } from '../data/projects';
 import { i18n } from '../i18n';
 
@@ -113,6 +115,30 @@ const otherProjects = getOtherProjects(t);
         </div>
       </article>
     ))}
+
+    <article id="volkino">
+      <ProjectScreenshot name="VolKino" image={volKinoHome}
+        alt={t('VolKino home screen with sample movie collections and ratings', 'Главный экран VolKino с демонстрационными подборками фильмов и рейтингами')} />
+      <div class="details">
+        <h3>
+          <Image src={volKinoLogo} alt="" width={40} height={40} densities={[1, 2, 3]} />
+          VolKino
+        </h3>
+        <p class="tags">SolidJS <span>/</span> MobX <span>/</span> Node.js</p>
+        <p>{t(
+          'Watch movies and TV shows via TorrServer or Filmix on Android TV, Android tablets, and rooted LG webOS TVs.',
+          'Приложение для просмотра фильмов и сериалов через TorrServer или Filmix на Android TV, Android-планшетах и телевизорах LG с webOS и root-доступом.',
+        )}</p>
+        <p>{t(
+          'Use your remote to browse the catalog and control playback. Download videos to watch offline and pick up where you left off.',
+          'Каталогом и плеером можно управлять с пульта. Видео можно скачать и досмотреть без интернета с того места, где вы остановились.',
+        )}</p>
+        <div class="links">
+          <a href="https://github.com/js2me/Volkino/releases/latest" target="_blank" rel="noopener noreferrer" class="text-link">{t('Download', 'Скачать')} <Icon name="external" size={15} /></a>
+          <a href="https://github.com/js2me/Volkino" target="_blank" rel="noopener noreferrer" class="text-link">GitHub <Icon name="external" size={15} /></a>
+        </div>
+      </div>
+    </article>
 
     <details>
       <summary>
