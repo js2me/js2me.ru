@@ -1,9 +1,9 @@
 const ramp = ' .,:;=+*ox8%#@';
 const symbols = '01$/+><%{}[]#@';
 const cellWidth = 10, cellHeight = 16;
-const flight = 520;
-const revealStart = 1200;
-const revealDuration = 950;
+const assemblyDuration = 200;
+const revealDuration = 240;
+const cellFade = 100;
 
 export async function assemblePortrait(photo: HTMLImageElement, canvas: HTMLCanvasElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -31,10 +31,10 @@ export async function assemblePortrait(photo: HTMLImageElement, canvas: HTMLCanv
   const { data } = ink.getImageData(0, 0, cols, rows);
   ink.fillStyle = background;
   ink.fillRect(0, 0, width, height);
-  // A faint underlay preserves the facial details between the glyphs.
-  ink.globalAlpha = .27;
+  // Keep the face visible between the glyphs from the first frame.
+  ink.globalAlpha = .55;
   ink.drawImage(photo, size / 10, 0, size * .8, size, 0, 0, width, height);
-  ink.globalAlpha = 1;
+  ink.globalAlpha = .78;
   ink.font = ctx.font = 'bold 16px monospace';
   ink.textBaseline = ctx.textBaseline = 'middle';
 
@@ -50,12 +50,13 @@ export async function assemblePortrait(photo: HTMLImageElement, canvas: HTMLCanv
     ink.fillText(glyph, x, y + cellHeight / 2);
 
     const distance = Math.min(1, Math.hypot(x / width - .54, y / height - .44) * 1.5);
+    const delay = Math.max(0, distance - Math.random() * .4);
     return {
       x, y,
       dx: (x - width / 2) * .7 + (Math.random() - .5) * width * .4,
       dy: (y - height / 2) * .7 + (Math.random() - .5) * height * .4,
-      land: 150 + 560 * distance + Math.random() * 320,
-      reveal: revealStart + distance * 560 + Math.random() * 240,
+      land: assemblyDuration * delay,
+      reveal: assemblyDuration + revealDuration * delay,
       color: accents[Math.floor(Math.random() * accents.length)],
     };
   });
@@ -72,17 +73,18 @@ export async function assemblePortrait(photo: HTMLImageElement, canvas: HTMLCanv
     if (reduced.matches) return canvas.remove();
     const elapsed = now - start;
     ctx.drawImage(texture, 0, 0);
-    if (elapsed < revealStart) {
+    if (elapsed < assemblyDuration) {
       ctx.fillStyle = background;
+      ctx.globalAlpha = .4;
       for (const cell of cells) {
         if (elapsed < cell.land) ctx.fillRect(cell.x, cell.y, cellWidth, cellHeight);
       }
       for (const cell of cells) {
-        const remaining = (cell.land - elapsed) / flight;
+        const remaining = (cell.land - elapsed) / assemblyDuration;
         if (remaining <= 0 || remaining > 1) continue;
         const offset = remaining ** 3;
         const symbol = symbols[Math.floor((cell.land - elapsed) / 75 + cell.x + cell.y) % symbols.length];
-        ctx.globalAlpha = (1 - remaining) * .95;
+        ctx.globalAlpha = 2 * remaining * (1 - remaining);
         ctx.fillStyle = cell.color;
         ctx.fillText(symbol, cell.x + cell.dx * offset, cell.y + cellHeight / 2 + cell.dy * offset);
       }
@@ -91,13 +93,13 @@ export async function assemblePortrait(photo: HTMLImageElement, canvas: HTMLCanv
       ctx.fillStyle = small.matches ? '#000' : mask;
       for (const cell of cells) {
         if (elapsed < cell.reveal) continue;
-        ctx.globalAlpha = Math.min(1, (elapsed - cell.reveal) / 150);
+        ctx.globalAlpha = Math.min(1, (elapsed - cell.reveal) / cellFade);
         ctx.fillRect(cell.x, cell.y, cellWidth, cellHeight);
       }
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.globalAlpha = 1;
-    if (elapsed < revealStart + revealDuration) requestAnimationFrame(draw);
+    if (elapsed < assemblyDuration + revealDuration + cellFade) requestAnimationFrame(draw);
     else canvas.classList.add('assembled');
   };
 

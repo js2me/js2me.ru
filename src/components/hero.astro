@@ -93,11 +93,11 @@ const { t, home, name, city } = i18n(Astro.params.lang);
     inset: 0;
     pointer-events: none;
   }
-  /* Avoid flashing the photo before decoding. Uncover it even if the script fails. */
+  /* Show the portrait while the canvas loads, even if the script fails. */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    canvas:not(.started) { background: var(--bg); animation: uncover .2s 2.5s forwards; }
+    canvas:not(.started) { background: var(--bg); animation: uncover .2s both; }
   }
-  @keyframes uncover { to { opacity: 0; } }
+  @keyframes uncover { from { opacity: .55; } to { opacity: 0; } }
   canvas.assembled { transition: opacity .4s; }
   .portrait:hover canvas.assembled { opacity: 0; }
   @media (prefers-reduced-motion: reduce) {
