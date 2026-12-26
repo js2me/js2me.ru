@@ -22,6 +22,7 @@ Astro собирает каждую страницу на английском (
 - Контакты, опыт работы и стек — `src/data/profile.ts`.
 - Избранные проекты и примеры — `src/components/projects.astro`. Остальные проекты — `src/data/projects.ts`.
 - [Скриншот из репозитория GitHome](https://github.com/js2me/githome/blob/main/docs/screenshots/code-review.webp) хранится в `src/assets/githome-code-review.webp`.
+- Скриншоты [Paseo Browser](https://github.com/js2me/paseo-browser/blob/main/assets/native-desktop.png) и [Paseo Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/desktop.png), а также [значок Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/icon.svg) хранятся в `src/assets/`. Описания плагинов — в `src/data/projects.ts`.
 - Логотипы взяты из репозиториев [GitHome](https://github.com/js2me/githome/blob/main/resources/githome-mark.svg), [mobx-web-api](https://github.com/js2me/mobx-web-api/blob/master/docs/public/logo.png) и [swagger-typescript-api](https://github.com/acacode/swagger-typescript-api/blob/feat/typescript-fetch-compiler/pages/public/logo.png).
 - Список публикаций — `src/data/blog.ts`. Страницы собственных постов — `src/pages/[...lang]/blog/`.
 - Резюме — `public/cv.pdf`. Фотографии — `public/me.jpg` и `public/me-small.jpg`.

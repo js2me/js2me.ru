@@ -1,9 +1,52 @@
 import type { Translate } from '../i18n';
+import browserScreenshot from '../assets/paseo-browser-desktop.png';
+import pulseScreenshot from '../assets/paseo-pulse-desktop.png';
 
 export const swagger = {
   name: 'swagger-typescript-api',
   site: 'https://github.com/acacode/swagger-typescript-api',
 };
+
+export function getPaseoPlugins(t: Translate) {
+  return [
+    {
+      slug: 'browser',
+      name: 'Paseo Browser',
+      tags: ['Chromium', 'Electron', 'MCP'],
+      screenshot: browserScreenshot,
+      alt: t(
+        'Paseo Browser with a shared Chromium tab and a demo form',
+        'Paseo Browser с общей вкладкой Chromium и тестовой формой',
+      ),
+      description: t(
+        'This plugin embeds Chromium in Paseo Desktop. You and your AI agent share the same tabs and see each other’s changes in real time.',
+        'Плагин встраивает Chromium в Paseo Desktop. Вы и AI-агент работаете в одних и тех же вкладках и сразу видите изменения на странице.',
+      ),
+      example: t(
+        'While the agent fills out a form on your computer, you can review and edit the entries from your phone.',
+        'Пока агент заполняет форму на компьютере, вы можете проверить и исправить данные с телефона.',
+      ),
+    },
+    {
+      slug: 'pulse',
+      name: 'Paseo Pulse',
+      tags: ['React Native', 'MobX', 'MVVM'],
+      screenshot: pulseScreenshot,
+      alt: t(
+        'Paseo Pulse showing sample sessions by project, with new replies, errors, and a permission request',
+        'Paseo Pulse с примерами сессий по проектам, новыми ответами, ошибками и запросом разрешения',
+      ),
+      description: t(
+        'This plugin groups your Paseo sessions by project. See which AI agents are still working, which need your approval, and where something went wrong.',
+        'Плагин группирует сессии Paseo по проектам. Сразу видно, какие AI-агенты ещё работают, какие ждут вашего разрешения и где произошла ошибка.',
+      ),
+      example: t(
+        'Read the first lines of each new reply in the list, then open the conversation with one click.',
+        'Первые строки новых ответов можно прочитать прямо в списке, а нужный чат открыть одним кликом.',
+      ),
+    },
+  ];
+}
 
 export function getOtherProjects(t: Translate) {
   return [

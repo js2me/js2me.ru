@@ -3,11 +3,13 @@ import { Image } from 'astro:assets';
 import Icon from './icon.astro';
 import ApiPreview from './api-preview.astro';
 import BrowserPreview from './browser-preview.astro';
+import ProjectScreenshot from './project-screenshot.astro';
 import swaggerLogo from '../assets/swagger-typescript-api.png';
 import gitHomeLogo from '../assets/githome.svg';
 import mobxLogo from '../assets/mobx-web-api.png';
 import gitHomeReview from '../assets/githome-code-review.webp';
-import { swagger, getOtherProjects } from '../data/projects';
+import pulseLogo from '../assets/paseo-pulse.svg';
+import { swagger, getOtherProjects, getPaseoPlugins } from '../data/projects';
 import { i18n } from '../i18n';
 
 const { t } = i18n(Astro.params.lang);
@@ -42,12 +44,8 @@ const otherProjects = getOtherProjects(t);
     </article>
 
     <article id="githome">
-      <a class="screenshot" href={gitHomeReview.src} target="_blank" rel="noopener noreferrer"
-        aria-label={t('Open the full-size GitHome screenshot', 'Открыть скриншот GitHome в полном размере')}
-        title={t('View full size', 'Открыть в полном размере')}>
-        <img src={gitHomeReview.src} width={gitHomeReview.width} height={gitHomeReview.height}
-          alt={t('Code review in GitHome showing the file tree, diff, and reviewer panel', 'Ревью в GitHome с деревом файлов, изменениями кода и панелью ревьюера')} loading="lazy" />
-      </a>
+      <ProjectScreenshot name="GitHome" image={gitHomeReview}
+        alt={t('Code review in GitHome showing the file tree, diff, and reviewer panel', 'Ревью в GitHome с деревом файлов, изменениями кода и панелью ревьюера')} />
       <div class="details">
         <h3>
           <img src={gitHomeLogo.src} alt="" width="40" height="40" loading="lazy" />
@@ -92,6 +90,30 @@ const otherProjects = getOtherProjects(t);
       </div>
     </article>
 
+    {getPaseoPlugins(t).map(plugin => (
+      <article id={'paseo-' + plugin.slug}>
+        <ProjectScreenshot name={plugin.name} image={plugin.screenshot} alt={plugin.alt} />
+        <div class="details">
+          <h3>
+            {plugin.slug === 'browser' && <span class="panel-icon"><Icon name="panels" size={24} /></span>}
+            {plugin.name}
+            {plugin.slug === 'pulse' && <img src={pulseLogo.src} alt="" width="40" height="40" loading="lazy" />}
+          </h3>
+          <p class="tags">{plugin.tags.map((tag, index) => <>{index > 0 && <span>/</span>}{tag}</>)}</p>
+          <p>{plugin.description}</p>
+          <p>{plugin.example}</p>
+          <div class="links">
+            <a href={'https://paseo.sh/plugins/js2me/' + plugin.slug} target="_blank" rel="noopener noreferrer" class="text-link">
+              {t('Paseo catalog', 'Каталог Paseo')} <Icon name="external" size={15} />
+            </a>
+            <a href={'https://github.com/js2me/paseo-' + plugin.slug} target="_blank" rel="noopener noreferrer" class="text-link">
+              GitHub <Icon name="external" size={15} />
+            </a>
+          </div>
+        </div>
+      </article>
+    ))}
+
     <details>
       <summary>
         {t('More projects', 'Другие проекты')} <span>{otherProjects.length}</span> <Icon name="plus" size={20} />
@@ -123,15 +145,15 @@ const otherProjects = getOtherProjects(t);
   article:nth-of-type(even) { grid-template-columns: 1fr 1.07fr; }
   article:nth-of-type(even) .details { order: -1; }
   article > :global(*) { min-width: 0; }
-  .screenshot {
-    display: block;
-    border: 1px solid var(--edge);
-    border-radius: 10px;
-    overflow: hidden;
-    cursor: zoom-in;
+  .panel-icon {
+    display: grid;
+    place-items: center;
+    width: min(1.5em, 40px);
+    aspect-ratio: 1;
+    background: #211a30;
+    color: var(--purple);
+    border-radius: 22%;
   }
-  .screenshot:hover { border-color: var(--accent); }
-  .screenshot img { display: block; width: 100%; height: auto; }
   h3 {
     display: flex;
     align-items: center;

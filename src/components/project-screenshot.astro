@@ -1,0 +1,30 @@
+---
+import type { ImageMetadata } from 'astro';
+import { i18n } from '../i18n';
+
+interface Props {
+  name: string;
+  image: ImageMetadata;
+  alt: string;
+}
+
+const { name, image, alt } = Astro.props;
+const { t } = i18n(Astro.params.lang);
+---
+<a class="screenshot" href={image.src} target="_blank" rel="noopener noreferrer"
+  aria-label={t(`Open the full-size ${name} screenshot`, `Открыть скриншот ${name} в полном размере`)}
+  title={t('View full size', 'Открыть в полном размере')}>
+  <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" />
+</a>
+
+<style>
+  .screenshot {
+    display: block;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .screenshot:hover { border-color: var(--accent); }
+  .screenshot img { display: block; width: 100%; height: auto; }
+</style>
