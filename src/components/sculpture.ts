@@ -2,7 +2,7 @@ const { sin, cos, PI } = Math;
 const turn = PI * 2;
 const cols = 50, rows = 30;
 const samples = 600;
-const duration = .68;
+const duration = .55;
 const ramp = '.,:;!+*oxO8%#@';
 const palettes = [
   ['#8c71b9', '#c2a0ff', '#f0e1ff'],
