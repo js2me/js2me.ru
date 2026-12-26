@@ -37,4 +37,12 @@ npm run build
 npm run preview
 ```
 
-Готовая статика находится в `dist/`. При пуше в `main` запускается публикация через GitHub Actions.
+Готовая статика находится в `dist/`.
+
+## Публикация
+
+При пуше в `main` или ручном запуске [GitHub Actions](.github/workflows/deploy.yml) собирает сайт и публикует `dist/` на GitHub Pages. Доступ по SSH для этого не нужен.
+
+В [Settings → Pages](https://github.com/js2me/js2me.ru/settings/pages) источник публикации — **GitHub Actions**, основной домен — `js2me.ru`. Сайт работает в корне домена, поэтому в Astro не нужен префикс `/js2me.ru/` для путей.
+
+В REG.RU для `@` используются [A-записи GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-an-apex-domain), для `www` — CNAME на `js2me.github.io`. После выпуска сертификата включите **Enforce HTTPS** в настройках Pages.
