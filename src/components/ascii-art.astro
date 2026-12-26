@@ -6,7 +6,7 @@ const pause = t('Pause animation', 'Приостановить анимацию'
 ---
 <div class="art-column container">
   <div class="sculpture">
-    <canvas width="600" height="600" aria-hidden="true"></canvas>
+    <pre aria-hidden="true" dir="ltr"></pre>
     <button type="button" hidden aria-label={pause} data-pause={pause} data-play={t('Play animation', 'Запустить анимацию')}>
       <Icon name="pause" size={13} />
       <Icon name="play" size={13} />
@@ -18,14 +18,13 @@ const pause = t('Pause animation', 'Приостановить анимацию'
   const desktop = matchMedia('(min-width: 1024px)');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const art = document.querySelector<HTMLElement>('.sculpture')!;
-  const canvas = art.querySelector('canvas')!;
-  const context = canvas.getContext('2d');
+  const pre = art.querySelector('pre')!;
   const control = art.querySelector('button')!;
   const sections = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
 
-  if (context) {
+  async function init() {
     const { sculpture } = await import('./sculpture');
-    const draw = sculpture(context);
+    const draw = sculpture(pre);
     let frame = 0;
     let last = 0;
     let time = 0;
@@ -33,10 +32,10 @@ const pause = t('Pause animation', 'Приостановить анимацию'
     let shape = '';
 
     function animate(now: number) {
-      if (now - last >= 1000 / 20) {
+      if (now - last >= 1000 / 30 - 1) {
         time += Math.min(80, now - last) / 1000;
         last = now;
-        draw(shape, time);
+        draw(shape, time, true);
       }
       frame = requestAnimationFrame(animate);
     }
@@ -45,17 +44,18 @@ const pause = t('Pause animation', 'Приостановить анимацию'
       if (!desktop.matches) return;
       const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       art.classList.toggle('at-end', end);
-      const middle = Math.min(420, innerHeight * .5);
+      const middle = innerHeight * .32;
       const section = end ? sections.at(-1) : sections.findLast(item => item.getBoundingClientRect().top <= middle);
       const next = section?.dataset.shape ?? 'knot';
       if (shape !== next) {
         shape = next;
-        draw(shape, time);
+        draw(shape, time, motion.matches && !paused);
       }
     }
 
     function update() {
       cancelAnimationFrame(frame);
+      last = performance.now();
       selectShape();
       control.hidden = !motion.matches || !desktop.matches;
       control.classList.toggle('paused', paused);
@@ -69,9 +69,15 @@ const pause = t('Pause animation', 'Приостановить анимацию'
     window.addEventListener('scroll', selectShape, { passive: true });
     window.addEventListener('resize', update);
     document.addEventListener('visibilitychange', update);
-    motion.addEventListener('change', update);
+    motion.addEventListener('change', () => {
+      if (!motion.matches && desktop.matches) draw(shape, time, false);
+      update();
+    });
     update();
   }
+
+  if (desktop.matches) init();
+  else desktop.addEventListener('change', init, { once: true });
 </script>
 
 <style>
@@ -84,6 +90,8 @@ const pause = t('Pause animation', 'Приостановить анимацию'
     position: sticky;
     top: clamp(90px, 50vh - min(10vw, 145px), 266px);
     width: min(20vw, 290px);
+    aspect-ratio: 1;
+    container-type: inline-size;
     margin-left: auto;
     margin-right: min(1vw, 14px);
     pointer-events: auto;
@@ -91,7 +99,16 @@ const pause = t('Pause animation', 'Приостановить анимацию'
     transition: top .45s;
   }
   .at-end { top: max(90px, 100vh - 310px - min(10vw, 145px)); }
-  canvas { display: block; width: 100%; height: auto; }
+  pre {
+    position: absolute;
+    inset: 0;
+    contain: strict;
+    overflow: hidden;
+    /* 50 columns at .6em per glyph, 30 lines high. */
+    font: 600 calc(100cqw / 30)/1 var(--mono);
+    font-variant-ligatures: none;
+    text-align: center;
+  }
   button {
     position: absolute;
     bottom: 0;
