@@ -1,0 +1,22 @@
+---
+import Icon from './icon.astro';
+import { i18n } from '../i18n';
+const { t, resume, resumeTitle } = i18n(Astro.params.lang);
+const downloadLabel = t('Download résumé (PDF, in Russian)', 'Скачать резюме (PDF)');
+---
+<div class="resume">
+  <a class="button" href="/cv.pdf" hreflang="ru" title={resumeTitle} target="_blank" rel="noopener noreferrer">
+    {resume} <Icon name="external" size={15} />
+  </a>
+  <a class="button download" href="/cv.pdf" download="Sergey-Volkov-CV.pdf" hreflang="ru" aria-label={downloadLabel} title={downloadLabel}>
+    <Icon name="download" size={16} />
+  </a>
+</div>
+<style>
+  .resume { display: inline-flex; }
+  .resume .download { padding: 0; width: 44px; margin-left: -1px; }
+  .resume a:hover, .resume a:focus-visible { z-index: 1; }
+  @media (max-width: 400px) {
+    .resume .download { width: 39px; }
+  }
+</style>

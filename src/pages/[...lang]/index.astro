@@ -1,0 +1,138 @@
+---
+import Layout from '../../layouts/layout.astro';
+import Hero from '../../components/hero.astro';
+import AsciiArt from '../../components/ascii-art.astro';
+import Projects from '../../components/projects.astro';
+import Icon from '../../components/icon.astro';
+import CopyEmail from '../../components/copy-email.astro';
+import PostList from '../../components/post-list.astro';
+import { getBlogPosts } from '../../data/blog';
+import { email, getExperience, profiles, getStack } from '../../data/profile';
+import { i18n } from '../../i18n';
+
+export { getStaticPaths } from '../../i18n';
+
+const { t, home } = i18n(Astro.params.lang);
+const experience = getExperience(t);
+const stack = getStack(t);
+---
+<Layout title={t('Sergey Volkov — Frontend engineer, js2me', 'Сергей Волков — фронтенд-разработчик, js2me')}
+  description={t(
+    'Sergey Volkov, lead frontend engineer at VK. Tools for AI agents, infrastructure services, open source projects, and articles on React, MobX, and TypeScript.',
+    'Сергей Волков, ведущий фронтенд-разработчик в VK. Инструменты для AI-агентов, инфраструктурные сервисы, открытые проекты и статьи о React, MobX и TypeScript.',
+  )}>
+  <main id="main" class="portfolio">
+    <AsciiArt />
+    <Hero />
+
+    <section id="about" class="section" data-shape="layers">
+      <div class="container">
+        <p class="label">~/experience</p>
+        <h2>{t('Experience', 'Опыт работы')}</h2>
+        <dl class="history">
+          {experience.map(({ years, company, description, url }) => (
+            <div>
+              <dt>{years}</dt>
+              <dd>
+                <strong>{url ? <a href={url} target="_blank" rel="noopener noreferrer">{company}</a> : company}.</strong>
+                {description}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <a class="text-link" href="/cv.pdf" hreflang="ru" target="_blank" rel="noopener noreferrer">
+          {t('Full résumé (in Russian)', 'Полное резюме')} <Icon name="external" size={16} />
+        </a>
+      </div>
+    </section>
+
+    <Projects />
+
+    <section id="stack" class="section" data-shape="orbit">
+      <div class="container">
+        <p class="label">~/stack</p>
+        <h2>{t('Tech stack', 'Мой стек')}</h2>
+        <dl class="stack">
+          {stack.map(([category, ...tools]) => (
+            <div>
+              <dt>{category}</dt>
+              <dd>{tools.map(tool => <span>{tool}</span>)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section id="blog-preview" class="section" data-shape="loop">
+      <div class="container">
+        <p class="label">~/blog</p>
+        <h2>{t('Articles and notes', 'Статьи и заметки')}</h2>
+        <PostList posts={getBlogPosts(t).slice(0, 4)} />
+        <a href={home + 'blog/'} class="text-link">{t('All posts', 'Все публикации')} <Icon name="right" size={16} /></a>
+      </div>
+    </section>
+
+    <section id="contacts" class="section" data-shape="globe">
+      <div class="container">
+        <p class="label">~/contacts</p>
+        <h2>{t('Get in touch', 'Написать мне')}</h2>
+        <p class="lead">
+          {t(
+            'For work and project inquiries, contact me on Telegram or by email. I write about development and my libraries on',
+            'По вопросам о работе и проектах пишите в Telegram или на почту. О разработке и своих библиотеках рассказываю в канале',
+          )}
+          <a href={profiles.channel} target="_blank" rel="noopener noreferrer">@js2me_talks</a>.
+        </p>
+        <div class="actions">
+          <a href={profiles.telegram} class="button primary" target="_blank" rel="noopener noreferrer">
+            <Icon name="telegram" /> Telegram
+          </a>
+          <div class="email">
+            <a class="button" href={'mailto:' + email}><Icon name="mail" />{email}</a>
+            <CopyEmail />
+          </div>
+          <a href={profiles.boosty} class="button boosty" target="_blank" rel="noopener noreferrer">
+            <Icon name="boosty" /> {t('Support on Boosty', 'Поддержать на Boosty')}
+          </a>
+        </div>
+        <div class="networks">
+          <a href={profiles.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={profiles.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href={profiles.habr} target="_blank" rel="noopener noreferrer">{t('Habr Career', 'Хабр Карьера')}</a>
+          <a href={profiles.dev} target="_blank" rel="noopener noreferrer">DEV.to</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  dl { margin-top: 34px; }
+  dl > div { display: grid; grid-template-columns: 138px 1fr; gap: 20px; }
+  dt { font: 500 14px/1.9 var(--mono); color: var(--muted); }
+  .history { margin-bottom: 31px; }
+  .history > div + div { margin-top: 22px; }
+  .history dt { letter-spacing: -.03em; }
+  .history div:first-child dt { color: var(--accent); }
+  .history dd { max-width: 80ch; }
+  .history strong { margin-right: .3em; }
+  .stack > div { padding-block: 18px; border-top: 1px solid var(--line); }
+  .stack > div:last-child { padding-bottom: 0; }
+  .stack dt { color: var(--fg); }
+  .stack span { display: inline-block; }
+  .stack span + span::before { content: '/'; color: var(--purple); margin-inline: 14px; }
+  #contacts { padding-block: calc(var(--section-pad) * 1.25); }
+  #contacts h2 { font-size: clamp(36px, 3.4vw, 50px); }
+  .lead { margin-top: 20px; max-width: 650px; font-size: 17px; }
+  .email { display: flex; }
+  .boosty :global(svg) { color: var(--orange); }
+  .email :global(button) { padding-inline: 14px; border: 1px solid var(--edge); margin-left: -1px; }
+  .networks { margin-top: 26px; display: flex; gap: 12px 24px; flex-wrap: wrap; font: 550 14px/1.8 var(--mono); }
+  .networks a::before { content: '> '; color: var(--purple); }
+  @media (max-width: 620px) {
+    dl > div { grid-template-columns: 1fr; gap: 4px; }
+    dl { margin-top: 24px; }
+    .lead { font-size: 16px; }
+    .stack span + span::before { margin-inline: 8px; }
+  }
+</style>

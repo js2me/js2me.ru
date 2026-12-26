@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './icon.astro';
+import ApiPreview from './api-preview.astro';
+import BrowserPreview from './browser-preview.astro';
+import swaggerLogo from '../assets/swagger-typescript-api.png';
+import gitHomeLogo from '../assets/githome.svg';
+import mobxLogo from '../assets/mobx-web-api.png';
+import gitHomeReview from '../assets/githome-code-review.webp';
+import { swagger, getOtherProjects } from '../data/projects';
+import { i18n } from '../i18n';
+
+const { t } = i18n(Astro.params.lang);
+const otherProjects = getOtherProjects(t);
+---
+<section id="projects" class="section" data-shape="cube">
+  <div class="container">
+    <p class="label">~/projects</p>
+    <h2>{t('Featured projects', 'Избранные проекты')}</h2>
+
+    <article>
+      <ApiPreview />
+      <div class="details">
+        <h3>
+          {swagger.name}
+          <Image src={swaggerLogo} alt="" width={42} height={42} densities={[1, 2, 3]} />
+        </h3>
+        <p class="tags">TypeScript <span>/</span> OpenAPI <span>/</span> CLI</p>
+        <p>{t(
+          'Generate a typed API client for Fetch or Axios. Start with an OpenAPI spec in JSON or YAML and get TypeScript types and request methods.',
+          'Генератор API-клиентов для Fetch и Axios. На входе — схема OpenAPI в JSON или YAML. На выходе — типы и методы для запросов.',
+        )}</p>
+        <p>{t(
+          'Switch files in the example to see how an endpoint definition becomes a method called',
+          'Переключите файл в примере, чтобы увидеть, как описание эндпоинта превращается в метод',
+        )} <code>getUser</code>.</p>
+        <div class="links">
+          <a href={swagger.site} target="_blank" rel="noopener noreferrer" class="text-link">GitHub <Icon name="external" size={15} /></a>
+          <a href="https://acacode.github.io/swagger-typescript-api/" target="_blank" rel="noopener noreferrer" class="text-link">{t('Docs', 'Документация')} <Icon name="external" size={15} /></a>
+        </div>
+      </div>
+    </article>
+
+    <article id="githome">
+      <a class="screenshot" href={gitHomeReview.src} target="_blank" rel="noopener noreferrer"
+        aria-label={t('Open the full-size GitHome screenshot', 'Открыть скриншот GitHome в полном размере')}
+        title={t('View full size', 'Открыть в полном размере')}>
+        <img src={gitHomeReview.src} width={gitHomeReview.width} height={gitHomeReview.height}
+          alt={t('Code review in GitHome showing the file tree, diff, and reviewer panel', 'Ревью в GitHome с деревом файлов, изменениями кода и панелью ревьюера')} loading="lazy" />
+      </a>
+      <div class="details">
+        <h3>
+          <img src={gitHomeLogo.src} alt="" width="40" height="40" loading="lazy" />
+          GitHome
+        </h3>
+        <p class="tags">SolidJS <span>/</span> MobX <span>/</span> Electron</p>
+        <p>{t(
+          'A desktop app for reviewing code on GitLab and GitHub. Open reviews in separate tabs, compare file versions, and comment on individual lines.',
+          'Клиент для ревью кода в GitLab и GitHub. В одном окне можно открыть несколько ревью во вкладках, сравнить версии файлов и прокомментировать отдельные строки.',
+        )}</p>
+        <p>{t(
+          'If a build fails, you can open its logs directly from the review. Downloaded changes are available offline.',
+          'Если сборка упала, прямо из ревью можно открыть логи. Загруженные изменения доступны и без сети.',
+        )}</p>
+        <div class="links">
+          <a href="https://github.com/js2me/githome/releases/latest" target="_blank" rel="noopener noreferrer" class="text-link">{t('Download', 'Скачать')} <Icon name="external" size={15} /></a>
+          <a href="https://github.com/js2me/githome" target="_blank" rel="noopener noreferrer" class="text-link">GitHub <Icon name="external" size={15} /></a>
+        </div>
+      </div>
+    </article>
+
+    <article>
+      <div class="interactive"><BrowserPreview /></div>
+      <div class="details">
+        <h3>
+          mobx-web-api
+          <Image src={mobxLogo} alt="" width={44} height={44} densities={[1, 2, 3]} />
+        </h3>
+        <p class="tags">MobX <span>/</span> Web API</p>
+        <p>{t(
+          'Use browser APIs with MobX. Your app can react to changes in window size, location, and network connectivity.',
+          'Библиотека для работы с браузерными API через MobX. Приложение может реагировать на изменение размеров окна, геолокации и подключения к сети.',
+        )}</p>
+        <p class="interactive">{t(
+          'This demo uses live data from your browser. Resize the window or rotate your phone to see the values change.',
+          'В примере — данные вашего браузера. Измените размер окна или поверните телефон, чтобы увидеть обновление.',
+        )}</p>
+        <div class="links">
+          <a href="https://js2me.github.io/mobx-web-api/" target="_blank" rel="noopener noreferrer" class="text-link">{t('Docs', 'Документация')} <Icon name="external" size={15} /></a>
+          <a href="https://github.com/js2me/mobx-web-api" target="_blank" rel="noopener noreferrer" class="text-link">GitHub <Icon name="external" size={15} /></a>
+        </div>
+      </div>
+    </article>
+
+    <details>
+      <summary>
+        {t('More projects', 'Другие проекты')} <span>{otherProjects.length}</span> <Icon name="plus" size={20} />
+      </summary>
+      <ul>
+        {otherProjects.map(project => (
+          <li>
+            <a href={project.site} target="_blank" rel="noopener noreferrer">
+              <strong>{project.name}</strong>
+              <span>{project.description}</span>
+              <Icon name="external" size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </div>
+</section>
+<style>
+  h2 { margin-bottom: 35px; }
+  article {
+    display: grid;
+    grid-template-columns: 1.07fr 1fr;
+    align-items: center;
+    gap: clamp(25px, 3.6vw, 56px);
+    padding-block: clamp(36px, 4vw, 60px);
+    border-top: 1px solid var(--line);
+  }
+  article:nth-of-type(even) { grid-template-columns: 1fr 1.07fr; }
+  article:nth-of-type(even) .details { order: -1; }
+  article > :global(*) { min-width: 0; }
+  .screenshot {
+    display: block;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .screenshot:hover { border-color: var(--accent); }
+  .screenshot img { display: block; width: 100%; height: auto; }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(23px, 2vw, 30px);
+    font-weight: 720;
+    overflow-wrap: anywhere;
+  }
+  h3 :global(img) { flex: none; max-width: 1.5em; height: auto; }
+  .tags { font: 500 13px/1.55 var(--mono); color: var(--muted); margin-top: 12px; }
+  .tags span { color: var(--orange); margin-inline: 5px; }
+  .details p:nth-of-type(2) { color: var(--fg); margin-block: 19px 12px; }
+  .details p:nth-of-type(3) { font-size: 15px; }
+  code { font: 500 .95em var(--mono); color: var(--purple); }
+  .links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 27px; margin-top: 26px; }
+  details { border-block: 1px solid var(--edge); }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-block: 19px;
+    cursor: pointer;
+    font: 600 16px var(--mono);
+    list-style: none;
+    color: var(--fg);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary span { color: var(--orange); font-size: 14px; }
+  summary :global(svg) { margin-left: auto; }
+  details[open] summary :global(svg) { transform: rotate(45deg) scale(.72); }
+  summary:hover, li a:hover strong { color: var(--accent); }
+  li a {
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: minmax(242px, 30%) 1fr auto;
+    gap: 18px;
+    padding-block: 16px;
+    font-size: 15px;
+    align-items: baseline;
+  }
+  li a span { color: var(--body); }
+  li strong { font: 550 14px var(--mono); overflow-wrap: anywhere; }
+  @media (scripting: none) {
+    .interactive { display: none; }
+    article:has(.interactive) { display: block; }
+  }
+  @media (max-width: 760px) {
+    article, article:nth-of-type(even) { grid-template-columns: 1fr; }
+    .details { order: -1; }
+    h3 { font-size: clamp(20px, 6.3vw, 28px); gap: 10px; }
+    li a { grid-template-columns: 1fr auto; gap: 6px 16px; }
+    li a span { grid-row: 2; }
+  }
+</style>

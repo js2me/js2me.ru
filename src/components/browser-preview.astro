@@ -1,0 +1,86 @@
+<div class="monitor">
+  <div class="display">
+    <div class="viewport">
+      <span id="viewport"></span>
+    </div>
+  </div>
+  <dl>
+    <div><dt>networkStatus.isOffline</dt><dd id="offline"></dd></div>
+    <div><dt>mediaQuery.sizes.client.width</dt><dd id="width"></dd></div>
+  </dl>
+</div>
+<script>
+  const viewport = document.getElementById('viewport')!;
+  const offline = document.getElementById('offline')!;
+  const width = document.getElementById('width')!;
+  function measure() {
+    const root = document.documentElement;
+    const ratio = root.clientWidth / root.clientHeight;
+    viewport.style.aspectRatio = ratio.toString();
+    viewport.style.width = Math.min(198, 110 * ratio) + 'px';
+    viewport.textContent = root.clientWidth + ' × ' + root.clientHeight;
+    width.textContent = root.clientWidth.toString();
+    offline.textContent = String(!navigator.onLine);
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('online', measure);
+  window.addEventListener('offline', measure);
+</script>
+<style>
+  .monitor {
+    border-radius: 10px;
+    overflow: hidden;
+    background: #17141f;
+    border: 1px solid #383044;
+    font: 500 clamp(12px, .9vw, 14px)/1.6 var(--mono);
+  }
+  .display {
+    display: grid;
+    place-items: center;
+    height: 204px;
+    background: radial-gradient(#a581fd45 1px, transparent 1px) center/16px 16px, #1b1625;
+    color: #ddd1ff;
+    border-bottom: 1px solid #383044;
+  }
+  .viewport {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 220px;
+    height: 150px;
+    border: 1px dashed #ad8be982;
+  }
+  .viewport span {
+    display: grid;
+    place-items: center;
+    min-width: 54px;
+    min-height: 38px;
+    white-space: pre-line;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.3;
+    border: 1px solid #cbb1ff;
+    background: #b088fe26;
+    box-shadow: 0 0 36px #8a50ff1a;
+  }
+  .viewport::before, .viewport::after {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    background: var(--purple);
+    content: '';
+    box-shadow: 218px 0 var(--purple);
+  }
+  .viewport::after { top: auto; bottom: -3px; }
+  dl { padding: 19px 22px; }
+  dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+  dl div + div { margin-top: 8px; }
+  dd { color: var(--accent); }
+  dl div + div dd { color: var(--orange); }
+  @media (max-width: 420px) {
+    dl { font-size: 11px; padding-inline: 14px; }
+  }
+</style>

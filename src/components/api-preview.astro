@@ -1,0 +1,83 @@
+---
+import { Code } from 'astro:components';
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.params.lang);
+const schema = `paths:
+  /users/{id}:
+    get:
+      operationId: getUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          $ref: ./user-response.yaml`;
+const client = `getUser: (
+  id: number,
+  params: RequestParams = {},
+) =>
+  this.request<User, any>({
+    path: \`/users/\${id}\`,
+    method: "GET",
+    format: "json",
+    ...params,
+  })`;
+---
+<fieldset class="editor">
+  <legend class="sr-only">{t('API client generation example', 'Пример генерации API-клиента')}</legend>
+  <div class="files">
+    <label><input class="sr-only" type="radio" name="file" checked />openapi.yaml</label>
+    <label><input class="sr-only" type="radio" name="file" />api.ts</label>
+  </div>
+  <div class="schema"><Code code={schema} lang="yaml" theme="github-dark" /></div>
+  <div class="client"><Code code={client} lang="ts" theme="github-dark" /></div>
+  <p><span>GET</span> /users/&#123;id&#125;</p>
+</fieldset>
+
+<style>
+  .editor {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #121419;
+    color: var(--body);
+    border: 1px solid #34373f;
+    font: 500 clamp(12px, 1vw, 14px)/1.62 var(--mono);
+  }
+  .files { display: flex; background: #1a1c23; border-bottom: 1px solid #34373f; }
+  label {
+    cursor: pointer;
+    padding: 12px 18px;
+    border-right: 1px solid #34373f;
+    font-size: 13px;
+    border-top: 2px solid transparent;
+  }
+  label:hover { color: var(--fg); }
+  label:has(:checked) { color: var(--fg); background: #121419; border-top-color: var(--purple); }
+  label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .schema, .client { padding: 1.5em; overflow-x: auto; }
+  .client { display: none; }
+  .editor:has(label:last-child :checked) .schema { display: none; }
+  .editor:has(label:last-child :checked) .client { display: block; }
+  .editor :global(pre) { min-height: 12lh; background: transparent !important; }
+  .editor :global(pre), .editor :global(code) { font: inherit; }
+  .editor :global(.line) { counter-increment: line; }
+  .editor :global(.line)::before {
+    display: inline-block;
+    width: 2.2em;
+    color: #767d8e;
+    content: counter(line);
+    user-select: none;
+  }
+  p { padding: 11px 1.5em; border-top: 1px solid #30343d; color: var(--body); }
+  p span { color: var(--accent); margin-right: 8px; }
+  @media (max-width: 420px) {
+    .editor { font-size: clamp(10px, 3vw, 12px); }
+    .schema, .client { padding: 16px 10px; }
+    .editor :global(.line)::before { width: 1.55em; }
+  }
+</style>

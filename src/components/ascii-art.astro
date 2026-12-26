@@ -1,0 +1,111 @@
+---
+import Icon from './icon.astro';
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.params.lang);
+const pause = t('Pause animation', 'Приостановить анимацию');
+---
+<div class="art-column container">
+  <div class="sculpture">
+    <canvas width="600" height="600" aria-hidden="true"></canvas>
+    <button type="button" hidden aria-label={pause} data-pause={pause} data-play={t('Play animation', 'Запустить анимацию')}>
+      <Icon name="pause" size={13} />
+      <Icon name="play" size={13} />
+    </button>
+  </div>
+</div>
+
+<script>
+  const desktop = matchMedia('(min-width: 1024px)');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const art = document.querySelector<HTMLElement>('.sculpture')!;
+  const canvas = art.querySelector('canvas')!;
+  const context = canvas.getContext('2d');
+  const control = art.querySelector('button')!;
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-shape]')];
+
+  if (context) {
+    const { sculpture } = await import('./sculpture');
+    const draw = sculpture(context);
+    let frame = 0;
+    let last = 0;
+    let time = 0;
+    let paused = false;
+    let shape = '';
+
+    function animate(now: number) {
+      if (now - last >= 1000 / 20) {
+        time += Math.min(80, now - last) / 1000;
+        last = now;
+        draw(shape, time);
+      }
+      frame = requestAnimationFrame(animate);
+    }
+
+    function selectShape() {
+      if (!desktop.matches) return;
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      art.classList.toggle('at-end', end);
+      const middle = Math.min(420, innerHeight * .5);
+      const section = end ? sections.at(-1) : sections.findLast(item => item.getBoundingClientRect().top <= middle);
+      const next = section?.dataset.shape ?? 'knot';
+      if (shape !== next) {
+        shape = next;
+        draw(shape, time);
+      }
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      selectShape();
+      control.hidden = !motion.matches || !desktop.matches;
+      control.classList.toggle('paused', paused);
+      control.setAttribute('aria-label', paused ? control.dataset.play! : control.dataset.pause!);
+      if (!control.hidden && !paused && !document.hidden) frame = requestAnimationFrame(animate);
+    }
+    control.addEventListener('click', () => {
+      paused = !paused;
+      update();
+    });
+    window.addEventListener('scroll', selectShape, { passive: true });
+    window.addEventListener('resize', update);
+    document.addEventListener('visibilitychange', update);
+    motion.addEventListener('change', update);
+    update();
+  }
+</script>
+
+<style>
+  .art-column {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+  .sculpture {
+    position: sticky;
+    top: clamp(90px, 50vh - min(10vw, 145px), 266px);
+    width: min(20vw, 290px);
+    margin-left: auto;
+    margin-right: min(1vw, 14px);
+    pointer-events: auto;
+    background: radial-gradient(closest-side, var(--bg) 90%, transparent);
+    transition: top .45s;
+  }
+  .at-end { top: max(90px, 100vh - 310px - min(10vw, 145px)); }
+  canvas { display: block; width: 100%; height: auto; }
+  button {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    color: var(--muted);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .sculpture:hover button, button:focus-visible, .paused { opacity: 1; }
+  button:hover { color: var(--accent); }
+  button:not(.paused) :global(svg:last-child), .paused :global(svg:first-child) { display: none; }
+  @media (max-width: 1023px) {
+    .art-column { display: none; }
+  }
+</style>

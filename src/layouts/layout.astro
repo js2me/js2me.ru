@@ -1,123 +1,112 @@
 ---
-import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import Canvas3DBackground from '../components/canvas-3d-background.astro';
+import SiteHeader from '../components/site-header.astro';
+import Icon from '../components/icon.astro';
+import '../styles/global.css';
+import { i18n } from '../i18n';
 
 interface Props {
   title: string;
-  description?: string;
-  /** URL или путь к изображению для превью в соцсетях (рекомендуется 1200×630) */
+  description: string;
   ogImage?: string;
-  /** og:type — 'website' для страниц, 'article' для постов блога */
   ogType?: 'website' | 'article';
-  /** Не индексировать (noindex) */
   noIndex?: boolean;
 }
 
-const { title, description = 'Персональный сайт и блог js2me', ogImage, ogType = 'website', noIndex = false } = Astro.props;
-
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-// Превью: явный ogImage → иначе og-preview.png (1200×630, фото можно сделать меньше в кадре) → иначе me.jpg
-const defaultPath = (() => {
-  try {
-    const publicDir = fileURLToPath(new URL('../../public', import.meta.url));
-    return existsSync(`${publicDir}/og-preview.png`) ? '/og-preview.png' : '/me-small.jpg';
-  } catch {
-    return '/me-small.jpg';
-  }
-})();
-const imagePath = ogImage ?? defaultPath;
-const imageURL = imagePath.startsWith('http') ? imagePath : new URL(imagePath, Astro.site).href;
+const { title, description, ogImage = '/me.jpg', ogType = 'website', noIndex = false } = Astro.props;
+const { lang, t, home, name } = i18n(Astro.params.lang);
+const path = Astro.url.pathname.slice(home.length);
+const en = new URL('/' + path, Astro.site);
+const ru = new URL('/ru/' + path, Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const preview = new URL(ogImage, Astro.site);
+const metadata = {
+  '@context': 'https://schema.org',
+  '@type': ogType === 'article' ? 'BlogPosting' : 'WebPage',
+  name: title,
+  url: canonical.href,
+  inLanguage: lang,
+  description,
+  author: {
+    '@type': 'Person',
+    name,
+    alternateName: 'js2me',
+    jobTitle: t('Lead frontend engineer', 'Ведущий фронтенд-разработчик'),
+    url: new URL(home, Astro.site).href,
+  },
+};
 ---
 <!doctype html>
-<html lang="ru">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/me-small.jpg" />
-    <link rel="apple-touch-icon" href="/me-small.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {lang === 'en' && (
+      <script is:inline>
+        // Russian URLs are explicit. Negotiate the language only on the default routes.
+        (() => {
+          let saved;
+          try { saved = localStorage.getItem('js2me.language'); } catch {}
+          if (new URLSearchParams(location.search).get('lang') === 'en') return;
+          const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+          const preferred = languages
+            .map(tag => tag.toLowerCase().split('-')[0])
+            .find(code => code === 'en' || code === 'ru');
+          if ((saved || preferred) === 'ru') {
+            location.replace('/ru' + location.pathname + location.search + location.hash);
+          }
+        })();
+      </script>
+    )}
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <meta
-      name="keywords"
-      content="фронтенд, frontend, JavaScript, TypeScript, React, MobX, Effector, Redux, веб-разработка, разработка интерфейсов, архитектура фронтенда, веб-производительность, UI, UX, карьера разработчика, опыт разработки, блог о фронтенде, IT, программирование, Astro"
-    />
-    <meta name="author" content="js2me" />
-    <meta name="application-name" content="js2me — блог о фронтенде и веб‑разработке" />
-    <meta name="subject" content="Блог о фронтенд‑разработке, JavaScript и веб‑технологиях" />
-    <meta name="category" content="IT, фронтенд‑разработка, веб‑разработка" />
-    <meta name="theme-color" content="#020817" />
-    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="author" content={name + ' (js2me)'} />
+    <meta name="theme-color" content="#0d0e10" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="canonical" href={canonicalURL.href} />
-
-    <!-- Open Graph -->
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={en} />
+    <link rel="alternate" hreflang="ru" href={ru} />
+    <link rel="alternate" hreflang="x-default" href={en} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/me-small.jpg" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL.href} />
-    <meta property="og:image" content={imageURL} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={preview} />
     <meta property="og:site_name" content="js2me" />
-    <meta property="og:locale" content="ru_RU" />
-
-    <!-- Twitter Card -->
+    <meta property="og:locale" content={t('en_US', 'ru_RU')} />
+    <meta property="og:locale:alternate" content={t('ru_RU', 'en_US')} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={imageURL} />
-
-    <script type="application/ld+json" is:inline>
-      {JSON.stringify(
-        {
-          '@context': 'https://schema.org',
-          '@type': 'WebSite',
-          name: 'js2me',
-          url: canonicalURL.origin,
-          inLanguage: 'ru-RU',
-          description,
-          about: [
-            'фронтенд-разработка',
-            'JavaScript',
-            'TypeScript',
-            'React',
-            'MobX',
-            'Effector',
-            'Redux',
-            'веб-разработка',
-            'архитектура фронтенда',
-            'производительность веб-приложений',
-            'best practices фронтенда',
-            'Astro'
-          ],
-          creator: {
-            '@type': 'Person',
-            name: 'js2me',
-            jobTitle: 'Frontend Engineer',
-            description:
-              'Фронтенд‑разработчик, делюсь опытом из мира JavaScript, TypeScript, React и современной веб‑разработки.'
-          }
-        },
-        null,
-        2
-      )}
-    </script>
-
-    <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script is:inline>
-      fetch('https://unpkg.com/mobx-view-model-devtools/auto.global.js').then(async (response) => {
-        const script = await response.text();
-        const scriptElement = document.createElement('script');
-        scriptElement.innerHTML = script;
-        document.head.appendChild(scriptElement);
-      });
-    </script>
+    <meta name="twitter:image" content={preview} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(metadata)} />
   </head>
-  <body>
-    <Canvas3DBackground />
+  <body id="home">
+    <SiteHeader alternate={lang === 'ru' ? en.pathname : ru.pathname} />
     <slot />
+    <footer>
+      <div class="container">
+        <a class="logo" href={home}><span>~/</span>js2me.ru</a>
+        <a href="https://github.com/js2me/js2me.ru" target="_blank" rel="noopener noreferrer">
+          {t('Source code', 'Исходный код')} <Icon name="external" size={14} />
+        </a>
+        <a href="#home">{t('Back to top', 'Наверх')} <Icon name="up" size={14} /></a>
+      </div>
+    </footer>
   </body>
 </html>
+<style>
+  footer {
+    border-top: 1px solid var(--line);
+    font: 500 13px var(--mono);
+    color: var(--muted);
+  }
+  footer .container { padding-block: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  footer svg { vertical-align: -.2em; }
+  @media (max-width: 520px) {
+    footer .container { flex-wrap: wrap; }
+    footer .logo { display: none; }
+  }
+</style>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="branch" x1="13" y1="20" x2="36" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC59D"/>
+      <stop offset=".56" stop-color="#EE8175"/>
+      <stop offset="1" stop-color="#A93369"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="15" y1="45" x2="50" y2="19" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#702748"/>
+      <stop offset=".4" stop-color="#AE3158"/>
+      <stop offset="1" stop-color="#FA8469"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="63" height="63" rx="15" fill="#FCF8F4" stroke="#EDE4DD"/>
+  <path fill="url(#branch)" d="M13 18c9-3 17 0 23 9l1 3-6 7-4-6c-3-5-8-7-13-5a4.1 4.1 0 0 1-1-8Z"/>
+  <path fill="url(#flow)" d="M13 38c9 3 14-3 20-12 5-8 12-12 19-10 3 1 4 4 3 6s-3 3-5 3c-5-1-8 2-12 8-7 11-15 18-27 14a4.6 4.6 0 0 1 2-9Z"/>
+</svg>

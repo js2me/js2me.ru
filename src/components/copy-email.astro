@@ -1,0 +1,49 @@
+---
+import Icon from './icon.astro';
+import { email } from '../data/profile';
+import { i18n } from '../i18n';
+const { t } = i18n(Astro.params.lang);
+const label = t('Copy email address', 'Скопировать почту');
+---
+<button type="button" class="copy" aria-label={label} title={label} data-email={email}
+  data-success={t('Copied', 'Скопировано')} data-error={t('Could not copy', 'Копирование недоступно')} hidden>
+  <Icon name="copy" size={15} />
+  <span role="status"></span>
+</button>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-email]')) {
+    if (!navigator.clipboard) continue;
+    button.hidden = false;
+    const status = button.querySelector('span')!;
+    let timeout: number;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.email!);
+        status.textContent = button.dataset.success!;
+      } catch {
+        status.textContent = button.dataset.error!;
+      }
+      clearTimeout(timeout);
+      timeout = window.setTimeout(() => { status.textContent = ''; }, 2000);
+    });
+  }
+</script>
+<style>
+  .copy {
+    position: relative;
+    align-self: stretch;
+    padding: 0 7px;
+    color: var(--muted);
+  }
+  .copy:hover, .copy:focus-visible { color: var(--accent); }
+  span:not(:empty) {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    background: var(--fg);
+    color: var(--bg);
+    padding: 6px 10px;
+    white-space: nowrap;
+    font: 500 12px var(--mono);
+  }
+</style>

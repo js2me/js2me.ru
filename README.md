@@ -1,24 +1,38 @@
 # js2me.ru
 
-Сайт на [Astro](https://astro.build)
+Персональный сайт и блог Сергея Волкова на [Astro](https://astro.build).
 
 ## Разработка
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Откройте [http://localhost:4321](http://localhost:4321).
+Сайт откроется на [localhost:4321](http://localhost:4321).
+
+## Языки
+
+Astro собирает каждую страницу на английском (`/`) и русском (`/ru/`). Порядок языков браузера определяет, нужно ли перейти на русскую версию при первом открытии. Переключатель в шапке сохраняет выбор в `localStorage`. При отключённом JavaScript обе версии доступны по прямым ссылкам.
+
+В `src/pages/[...lang]/` каждая страница экспортирует `getStaticPaths` из `src/i18n.ts`. Для перевода строк используйте `t(english, russian)`.
+
+## Содержимое
+
+- Контакты, опыт работы и стек — `src/data/profile.ts`.
+- Избранные проекты и примеры — `src/components/projects.astro`. Остальные проекты — `src/data/projects.ts`.
+- [Скриншот из репозитория GitHome](https://github.com/js2me/githome/blob/main/docs/screenshots/code-review.webp) хранится в `src/assets/githome-code-review.webp`.
+- Логотипы взяты из репозиториев [GitHome](https://github.com/js2me/githome/blob/main/resources/githome-mark.svg), [mobx-web-api](https://github.com/js2me/mobx-web-api/blob/master/docs/public/logo.png) и [swagger-typescript-api](https://github.com/acacode/swagger-typescript-api/blob/feat/typescript-fetch-compiler/pages/public/logo.png).
+- Список публикаций — `src/data/blog.ts`. Страницы собственных постов — `src/pages/[...lang]/blog/`.
+- Резюме — `public/cv.pdf`. Фотографии — `public/me.jpg` и `public/me-small.jpg`.
+- Цвета и типографика — `src/styles/global.css`.
+- Сборка аватарки из ASCII — `src/components/portrait.ts`. Объёмные фигуры — `src/components/sculpture.ts`.
 
 ## Сборка
 
 ```bash
 npm run build
+npm run preview
 ```
 
-Статика в `dist/`. Превью: `npm run preview`.
-
-## Блог
-
-Посты — отдельные страницы в `src/pages/blog/`. Для динамического списка постов можно подключить [Content Collections](https://docs.astro.build/en/guides/content-collections/).
+Готовая статика находится в `dist/`. При пуше в `main` запускается публикация через GitHub Actions.

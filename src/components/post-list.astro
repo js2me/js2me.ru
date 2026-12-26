@@ -1,0 +1,56 @@
+---
+import type { BlogPost } from '../data/blog';
+import Icon from './icon.astro';
+import { i18n } from '../i18n';
+const { t, home } = i18n(Astro.params.lang);
+
+interface Props {
+  posts: BlogPost[];
+  heading?: 'h2' | 'h3';
+}
+const { posts, heading: Heading = 'h3' } = Astro.props;
+---
+<ul class="posts">
+  {posts.map(post => {
+    const internal = post.type === 'internal';
+    const source = internal ? 'js2me.ru' : post.url.includes('habr.com') ? t('Habr', 'Хабр') : 'DEV.to';
+    const unavailable = !internal && post.unavailable;
+    const Row = unavailable ? 'div' : 'a';
+    return (
+      <li>
+        <Row class="row" href={unavailable ? undefined : internal ? home + post.slug : post.url}
+          target={internal || unavailable ? undefined : '_blank'}
+          rel={internal || unavailable ? undefined : 'noopener noreferrer'}>
+          <span class="source">{source}</span>
+          <div>
+            <Heading>{post.title}</Heading>
+            <p>{post.description}</p>
+            {unavailable && <p class="status">{t('The original post is unavailable', 'Оригинал публикации недоступен')}</p>}
+          </div>
+          {!unavailable && <Icon name={internal ? 'right' : 'external'} size={19} />}
+        </Row>
+      </li>
+    );
+  })}
+</ul>
+<style>
+  .posts { margin-block: 36px 26px; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(80px, 13%) 1fr auto;
+    gap: 16px;
+    padding-block: 24px;
+  }
+  .source { color: var(--purple); font: 500 14px/1.9 var(--mono); }
+  h2, h3 { font-size: 21px; line-height: 1.35; letter-spacing: -.035em; font-weight: 660; }
+  p { margin-top: 6px; font-size: 15px; color: var(--body); }
+  .status { color: var(--orange); font: 500 12px/1.6 var(--mono); }
+  .row :global(svg) { margin-top: 5px; color: var(--muted); }
+  a:hover :is(h2,h3), a:hover :global(svg) { color: var(--accent); }
+  @media (max-width: 620px) {
+    .row { grid-template-columns: 1fr auto; gap: 5px 12px; }
+    .source { grid-column: 1/-1; font-size: 13px; }
+    h2, h3 { font-size: 19px; }
+  }
+</style>
