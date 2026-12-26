@@ -19,12 +19,12 @@ export function getPaseoPlugins(t: Translate) {
         'Paseo Browser с общей вкладкой Chromium и тестовой формой',
       ),
       description: t(
-        'This plugin embeds Chromium in Paseo Desktop. You and your AI agent share the same tabs and see each other’s changes in real time.',
-        'Плагин встраивает Chromium в Paseo Desktop. Вы и AI-агент работаете в одних и тех же вкладках и сразу видите изменения на странице.',
+        'I put Chromium inside Paseo Desktop so my AI agent and I can work in the same tab.',
+        'Встроил Chromium в Paseo Desktop. Мы с AI-агентом можем работать в одной и той же вкладке.',
       ),
       example: t(
-        'While the agent fills out a form on your computer, you can review and edit the entries from your phone.',
-        'Пока агент заполняет форму на компьютере, вы можете проверить и исправить данные с телефона.',
+        'Say the agent is working on this site on my computer. I can pull up that very same localhost tab on my phone, see how the page looks and click around.',
+        'Допустим, агент верстает мне этот сайт на компе. Я могу с телефона открыть его вкладку с localhost, посмотреть, что он там наверстал, и сам потыкать в кнопки.',
       ),
     },
     {
@@ -37,12 +37,12 @@ export function getPaseoPlugins(t: Translate) {
         'Paseo Pulse с примерами сессий по проектам, новыми ответами, ошибками и запросом разрешения',
       ),
       description: t(
-        'This plugin groups your Paseo sessions by project. See which AI agents are still working, which need your approval, and where something went wrong.',
-        'Плагин группирует сессии Paseo по проектам. Сразу видно, какие AI-агенты ещё работают, какие ждут вашего разрешения и где произошла ошибка.',
+        'You’re waiting for an agent to finish. Turns out it’s been waiting for you to approve a command.',
+        'Сидишь ждёшь, пока агент закончит работу. А он, оказывается, тоже сидит и ждёт, пока ты разрешишь ему выполнить команду)',
       ),
       example: t(
-        'Read the first lines of each new reply in the list, then open the conversation with one click.',
-        'Первые строки новых ответов можно прочитать прямо в списке, а нужный чат открыть одним кликом.',
+        'So I put all my Paseo sessions in one list, grouped by project. I can see who’s still working, skim replies and jump straight to an error or an approval request.',
+        'Собрал все сессии Paseo в один список, сгруппировал по проектам. Видно, кто ещё работает, кто что ответил, у кого вылезла ошибка и кто ждёт разрешения.',
       ),
     },
   ];
@@ -53,7 +53,7 @@ export function getOtherProjects(t: Translate) {
     {
       name: 'frontend-quiz',
       site: 'https://github.com/js2me/frontend-quiz',
-      description: t('A frontend quiz that runs entirely in the browser', 'Квиз по фронтенду без бэкенда'),
+      description: t('My old frontend quiz, back from the dead and running entirely in the browser', 'Возродил свой старенький квиз по фронтенду. Теперь целиком в браузере'),
     },
     {
       name: 'mobx-tanstack-query',
@@ -63,7 +63,7 @@ export function getOtherProjects(t: Translate) {
     {
       name: 'mobx-view-model',
       site: 'https://js2me.github.io/mobx-view-model',
-      description: t('MVVM for React and MobX', 'Чистый MVVM для React + MobX'),
+      description: t('React renders the UI, MobX handles the logic in a view model', 'React рисует интерфейс, логика живёт во вьюмодели на MobX'),
     },
     {
       name: 'mobx-tanstack-query-api',
@@ -88,12 +88,12 @@ export function getOtherProjects(t: Translate) {
     {
       name: 'mobx-swiss-knife',
       site: 'https://js2me.github.io/mobx-swiss-knife/',
-      description: t('A collection of MobX utilities', 'Набор утилит с возможностями MobX'),
+      description: t('Little utilities I use with MobX', 'Всякие мелкие утилиты для MobX'),
     },
     {
       name: 'mobx-location-history',
       site: 'https://js2me.github.io/mobx-location-history/',
-      description: t('Remix history and MobX utilities for routing', 'Пакет history (как в Remix) и MobX-утилиты для роутинга'),
+      description: t('The history package from Remix with MobX reactivity', 'Тот самый history от Remix, только с реактивностью MobX'),
     },
     {
       name: 'gitlab-activity-analyzer',
@@ -103,7 +103,7 @@ export function getOtherProjects(t: Translate) {
     {
       name: 'yummies',
       site: 'https://github.com/js2me/yummies',
-      description: t('JavaScript utilities for async tasks, cookies, dates, and media', 'Набор утилит для JavaScript: async, cookie, date-time, media, text и др.'),
+      description: t('My JS helpers for async tasks, cookies, dates, text and media', 'Мои JS-утилиты для работы с асинхронщиной, куками, датами, текстом и медиа'),
     },
     {
       name: 'react-simple-error-boundary',
@@ -133,12 +133,12 @@ export function getOtherProjects(t: Translate) {
     {
       name: 'mobx-solid',
       site: 'https://js2me.github.io/mobx-solid',
-      description: t('Fine-grained MobX updates in SolidJS without observer', 'Интеграция MobX с SolidJS: точечные обновления UI без observer-обёрток'),
+      description: t('MobX updates in SolidJS without wrapping components in observer', 'Реактивность MobX в SolidJS без обёрток observer'),
     },
     {
       name: 'docusite',
       site: 'https://js2me.github.io/docusite',
-      description: t('A VitePress documentation site generator with icons, themes, and localization', 'Генератор сайтов документации на базе VitePress: иконки, темы, поиск и i18n из коробки'),
+      description: t('A VitePress generator for docs with search, themes, icons and translations', 'Генератор доки на VitePress с поиском, темами, иконками и переводами'),
     },
   ];
 }

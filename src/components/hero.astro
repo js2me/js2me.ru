@@ -28,15 +28,25 @@ const { t, home, name, city } = i18n(Astro.params.lang);
   <h1 id="intro">{t('Frontend', 'Фронтенд')}<span>.</span><br />Open source<span>.</span></h1>
   <div class="summary">
     <p>
-      <strong>{t('I’ve been a web developer since 2015.', 'В веб-разработке с 2015 года.')}</strong>
-      {t('At', 'В')} <a href={t('https://vk.company/en/', 'https://vk.company/ru/')} target="_blank" rel="noopener noreferrer">VK</a>{t(',', '')}
+      <strong>{t('Hi, I’m Sergey!', 'Всем привет! Я Серёга.')}</strong>
       {t(
-        'I build data management interfaces and tools for AI agents. My team and I also develop services for VK’s internal infrastructure. I write libraries for React and MobX and share what I learn on my',
-        'делаю интерфейсы для управления данными и инструменты для AI-агентов. Вместе с командой разрабатываю сервисы для внутренней инфраструктуры компании. Пишу библиотеки для React и MobX, делюсь опытом в',
+        'I’ve been a frontend developer since 2015. At',
+        'Пишу фронт с 2015 года. Сейчас в',
       )}
-      <a href={home + 'blog/'}>{t('blog', 'блоге')}</a>.
-      {t('My project', 'Мой проект')} <a class="repository" href={swagger.site} target="_blank" rel="noopener noreferrer">{swagger.name}<span class="stars"><Icon name="star" size={12} /> 4k+</span></a>
-      {t('generates TypeScript clients from OpenAPI specs.', 'генерирует TypeScript-клиенты из схем OpenAPI.')}
+      <a href={t('https://vk.company/en/', 'https://vk.company/ru/')} target="_blank" rel="noopener noreferrer">VK</a>
+      {t(
+        'I build tools for AI agents and work on our internal infrastructure.',
+        'делаю тулзы для AI-агентов и занимаюсь внутренней инфраструктурой.',
+      )}
+    </p>
+    <p>
+      {t('You might know me from', 'А ещё я автор')}
+      <a class="repository" href={swagger.site} target="_blank" rel="noopener noreferrer">{swagger.name}<span class="stars"><Icon name="star" size={12} /> 4k+</span></a>.
+      {t(
+        'I’m also a bit of a MobX fan, in case my libraries and my',
+        'Ну и немножко увлекаюсь MobX. Думаю, по количеству моих либ и статей в',
+      )}
+      <a href={home + 'blog/'}>{t('blog', 'блоге')}</a> {t('didn’t give it away', 'это заметно')}&nbsp;😁
     </p>
     <div class="actions">
       <a class="button primary" href="#projects">{t('My projects', 'Мои проекты')} <Icon name="down" size={17} /></a>
@@ -127,6 +137,7 @@ const { t, home, name, city } = i18n(Astro.params.lang);
   h1 span { color: var(--orange); }
   .summary { grid-area: summary; max-width: 606px; margin-top: 23px; }
   .summary p { font-size: clamp(16px, 1.18vw, 17px); line-height: 1.64; letter-spacing: -.012em; }
+  .summary p + p { margin-top: .65em; }
   .repository { display: inline-block; }
   .stars {
     display: inline-flex;

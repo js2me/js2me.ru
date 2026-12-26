@@ -20,7 +20,7 @@ const otherProjects = getOtherProjects(t);
 <section id="projects" class="section" data-shape="cube">
   <div class="container">
     <p class="label">~/projects</p>
-    <h2>{t('Featured projects', 'Избранные проекты')}</h2>
+    <h2>{t('Things I’ve built', 'Что я понаписал')}</h2>
 
     <article>
       <ApiPreview />
@@ -31,12 +31,12 @@ const otherProjects = getOtherProjects(t);
         </h3>
         <p class="tags">TypeScript <span>/</span> OpenAPI <span>/</span> CLI</p>
         <p>{t(
-          'Generate a typed API client for Fetch or Axios. Start with an OpenAPI spec in JSON or YAML and get TypeScript types and request methods.',
-          'Генератор API-клиентов для Fetch и Axios. На входе — схема OpenAPI в JSON или YAML. На выходе — типы и методы для запросов.',
+          'Years ago I needed a TypeScript client for an API at work. We already had an OpenAPI spec, so I wrote a generator. My main requirement was that I could actually read the code it spat out.',
+          'Как-то на работе понадобилось генерить из OpenAPI код для фронта. Причём хотелось, чтобы этот код потом ещё и читать можно было) Так и появился мой старенький генератор. До сих пор его допиливаю.',
         )}</p>
         <p>{t(
-          'Switch files in the example to see how an endpoint definition becomes a method called',
-          'Переключите файл в примере, чтобы увидеть, как описание эндпоинта превращается в метод',
+          'It turns JSON or YAML into types and methods for Fetch or Axios. Open api.ts to see the code it generated for',
+          'Из схемы в JSON или YAML получаются типы и методы для Fetch или Axios. Загляните в api.ts, там пример с методом',
         )} <code>getUser</code>.</p>
         <div class="links">
           <a href={swagger.site} target="_blank" rel="noopener noreferrer" class="text-link">GitHub <Icon name="external" size={15} /></a>
@@ -55,12 +55,12 @@ const otherProjects = getOtherProjects(t);
         </h3>
         <p class="tags">SolidJS <span>/</span> MobX <span>/</span> Electron</p>
         <p>{t(
-          'A desktop app for reviewing code on GitLab and GitHub. Open reviews in separate tabs, compare file versions, and comment on individual lines.',
-          'Клиент для ревью кода в GitLab и GitHub. В одном окне можно открыть несколько ревью во вкладках, сравнить версии файлов и прокомментировать отдельные строки.',
+          'I built a GitLab and GitHub client for code reviews. Each review opens in its own tab, with a file tree and a diff like in my editor. I can compare revisions and leave comments right on the lines that changed.',
+          'Сделал себе клиент для ревью в GitLab и GitHub. Мерж-реквесты открываются во вкладках, как файлы в IDE. Можно сравнить две версии файла и оставить коммент к конкретной строчке.',
         )}</p>
         <p>{t(
-          'If a build fails, you can open its logs directly from the review. Downloaded changes are available offline.',
-          'Если сборка упала, прямо из ревью можно открыть логи. Загруженные изменения доступны и без сети.',
+          'If a GitLab job fails, I can read the logs right in the merge request. Diffs I’ve already opened are available offline, too.',
+          'Если в GitLab упала джоба, её лог можно глянуть прямо в MR. Уже загруженные диффы можно читать и без интернета.',
         )}</p>
         <div class="links">
           <a href="https://github.com/js2me/githome/releases/latest" target="_blank" rel="noopener noreferrer" class="text-link">{t('Download', 'Скачать')} <Icon name="external" size={15} /></a>
@@ -78,12 +78,12 @@ const otherProjects = getOtherProjects(t);
         </h3>
         <p class="tags">MobX <span>/</span> Web API</p>
         <p>{t(
-          'Use browser APIs with MobX. Your app can react to changes in window size, location, and network connectivity.',
-          'Библиотека для работы с браузерными API через MobX. Приложение может реагировать на изменение размеров окна, геолокации и подключения к сети.',
+          'I wrapped a few browser APIs in MobX. You can now use a regular MobX reaction to watch the window width, your location or whether the browser is offline.',
+          'Обернул в MobX несколько браузерных API. Теперь на изменение ширины окна, геолокации или статуса сети можно повесить обычный reaction.',
         )}</p>
         <p class="interactive">{t(
-          'This demo uses live data from your browser. Resize the window or rotate your phone to see the values change.',
-          'В примере — данные вашего браузера. Измените размер окна или поверните телефон, чтобы увидеть обновление.',
+          'Those numbers are coming from your browser. Try resizing the window or turning your phone sideways.',
+          'Цифры в примере, кстати, из вашего браузера. Попробуйте поменять размер окна или повернуть телефон.',
         )}</p>
         <div class="links">
           <a href="https://js2me.github.io/mobx-web-api/" target="_blank" rel="noopener noreferrer" class="text-link">{t('Docs', 'Документация')} <Icon name="external" size={15} /></a>
@@ -126,12 +126,12 @@ const otherProjects = getOtherProjects(t);
         </h3>
         <p class="tags">SolidJS <span>/</span> MobX <span>/</span> Node.js</p>
         <p>{t(
-          'Watch movies and TV shows via TorrServer or Filmix on Android TV, Android tablets, and rooted LG webOS TVs.',
-          'Приложение для просмотра фильмов и сериалов через TorrServer или Filmix на Android TV, Android-планшетах и телевизорах LG с webOS и root-доступом.',
+          'Apparently even my TV needs MobX 😁 I wrote an app for watching films and TV shows via TorrServer or Filmix. It runs on Android TV, Android tablets and rooted LG webOS TVs.',
+          'Ну вот, теперь у меня и в телевизоре MobX 😁 Написал приложение, чтобы смотреть фильмы и сериалы через TorrServer или Filmix. Работает на Android TV, Android-планшетах и телевизорах LG с webOS (для LG нужен root).',
         )}</p>
         <p>{t(
-          'Use your remote to browse the catalog and control playback. Download videos to watch offline and pick up where you left off.',
-          'Каталогом и плеером можно управлять с пульта. Видео можно скачать и досмотреть без интернета с того места, где вы остановились.',
+          'The whole app works with a TV remote. You can also download an episode and finish watching it offline right where you left off.',
+          'Всё управляется с пульта. Можно скачать серию и досмотреть её без интернета с того места, где остановились.',
         )}</p>
         <div class="links">
           <a href="https://github.com/js2me/Volkino/releases/latest" target="_blank" rel="noopener noreferrer" class="text-link">{t('Download', 'Скачать')} <Icon name="external" size={15} /></a>

@@ -18,8 +18,8 @@ const stack = getStack(t);
 ---
 <Layout title={t('Sergey Volkov — Frontend engineer, js2me', 'Сергей Волков — фронтенд-разработчик, js2me')}
   description={t(
-    'Sergey Volkov, lead frontend engineer at VK. Tools for AI agents, infrastructure services, open source projects, and articles on React, MobX, and TypeScript.',
-    'Сергей Волков, ведущий фронтенд-разработчик в VK. Инструменты для AI-агентов, инфраструктурные сервисы, открытые проекты и статьи о React, MobX и TypeScript.',
+    'I’m Sergey Volkov, a lead frontend engineer at VK. I wrote swagger-typescript-api and a bunch of MobX libraries. Here’s what I’m working on.',
+    'Я Сергей Волков, ведущий фронтенд-разработчик в VK. Написал swagger-typescript-api и кучу либ для MobX. Здесь собрал свои проекты и статьи.',
   )}>
   <main id="main" class="portfolio">
     <Hero />
@@ -78,10 +78,10 @@ const stack = getStack(t);
         <h2>{t('Get in touch', 'Написать мне')}</h2>
         <p class="lead">
           {t(
-            'For work and project inquiries, contact me on Telegram or by email. I write about development and my libraries on',
-            'По вопросам о работе и проектах пишите в Telegram или на почту. О разработке и своих библиотеках рассказываю в канале',
+            'You can reach me on Telegram or by email. I also write about my side projects in Russian on',
+            'По работе, по поводу моих либ или просто так пишите в Telegram или на почту. Ещё у меня есть канал',
           )}
-          <a href={profiles.channel} target="_blank" rel="noopener noreferrer">@js2me_talks</a>.
+          <a href={profiles.channel} target="_blank" rel="noopener noreferrer">{t('@js2me_talks', '«Серёга не вайбкодит»')}</a>.
         </p>
         <div class="actions">
           <a href={profiles.telegram} class="button primary" target="_blank" rel="noopener noreferrer">
