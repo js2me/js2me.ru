@@ -1,4 +1,4 @@
-<div class="monitor">
+<div class="monitor" hidden>
   <div class="display">
     <div class="viewport">
       <span id="viewport"></span>
@@ -22,6 +22,7 @@
     width.textContent = root.clientWidth.toString();
     offline.textContent = String(!navigator.onLine);
   }
+  document.querySelector<HTMLElement>('.monitor')!.hidden = false;
   measure();
   window.addEventListener('resize', measure);
   window.addEventListener('online', measure);

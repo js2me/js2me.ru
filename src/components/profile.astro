@@ -1,0 +1,40 @@
+---
+import Icon from './icon.astro';
+import { email, profiles } from '../data/profile';
+import { i18n } from '../i18n';
+
+const { t, home, name, city } = i18n(Astro.params.lang);
+---
+<div class="profile">
+  <a class="identity" href={home + '#about'} data-for="about">
+    {name}<span>js2me</span>
+  </a>
+  <div class="bio">
+    <p>{t('Lead engineer at VK', 'Ведущий разработчик в VK')}</p>
+    <p class="city"><Icon name="pin" size={14} />{city} <span>·</span> UTC+3</p>
+  </div>
+  <div class="socials">
+    {(['github', 'linkedin', 'telegram', 'mail', 'boosty'] as const).map((icon, i) => {
+      const label = ['GitHub', 'LinkedIn', 'Telegram', email, 'Boosty'][i];
+      return <a href={icon === 'mail' ? 'mailto:' + email : profiles[icon]} aria-label={label} title={label}>
+        <Icon name={icon} size={18} />
+      </a>;
+    })}
+  </div>
+</div>
+<style>
+  .identity { display: inline-flex; align-items: baseline; gap: 12px; font-size: 20px; font-weight: 760; line-height: 1.3; letter-spacing: -.04em; color: var(--fg); }
+  .identity span { color: var(--accent); font: 550 14px var(--mono); }
+  .identity::before { content: ''; width: 7px; height: 7px; background: var(--edge); border-radius: 50%; align-self: center; }
+  .identity[aria-current]::before { background: var(--accent); }
+  .bio { margin-top: 10px; font-size: 14px; color: var(--fg); }
+  .city, .socials { display: flex; align-items: center; }
+  .city { gap: 6px; margin-top: 4px; font: 450 12px/1.7 var(--mono); color: var(--muted); letter-spacing: -.04em; }
+  .socials { gap: 12px; margin-top: 12px; }
+  .socials a { display: grid; place-items: center; width: 30px; height: 32px; }
+  .socials a:last-child { color: var(--orange); }
+  @media (max-width: 900px) {
+    .identity { font-size: 18px; }
+    .identity::before, .bio, .socials { display: none; }
+  }
+</style>

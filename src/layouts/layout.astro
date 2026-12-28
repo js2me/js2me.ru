@@ -84,29 +84,44 @@ const metadata = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(metadata)} />
   </head>
   <body id="home">
-    <SiteHeader alternate={lang === 'ru' ? en.pathname : ru.pathname} />
-    <slot />
-    <footer>
-      <div class="container">
-        <a class="logo" href={home}><span>~/</span>js2me.ru</a>
-        <a href="https://github.com/js2me/js2me.ru" target="_blank" rel="noopener noreferrer">
-          {t('Source code', 'Исходный код')} <Icon name="external" size={14} />
-        </a>
-        <a href="#home">{t('Back to top', 'Наверх')} <Icon name="up" size={14} /></a>
+    <div class="shell">
+      <SiteHeader alternate={lang === 'ru' ? en.pathname : ru.pathname} />
+      <div class="content">
+        <slot />
+        <footer>
+          <a href="https://github.com/js2me/js2me.ru" target="_blank" rel="noopener noreferrer">
+            <Icon name="github" size={16} /> js2me.ru <Icon name="external" size={13} />
+          </a>
+          <a href="#home">{t('Back to top', 'Наверх')} <Icon name="up" size={16} /></a>
+        </footer>
       </div>
-    </footer>
+    </div>
   </body>
 </html>
 <style>
+  .shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    column-gap: clamp(36px, 5vw, 68px);
+    position: relative;
+    width: min(1120px, 100% - var(--gutter) * 2);
+    margin-inline: auto;
+  }
+  .content { min-width: 0; display: flex; flex-direction: column; }
   footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: auto;
     border-top: 1px solid var(--line);
-    font: 500 13px var(--mono);
+    padding-block: 26px;
+    font: 500 13px/1.5 var(--mono);
     color: var(--muted);
   }
-  footer .container { padding-block: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  footer svg { vertical-align: -.2em; }
-  @media (max-width: 520px) {
-    footer .container { flex-wrap: wrap; }
-    footer .logo { display: none; }
+  footer a { display: flex; align-items: center; gap: 7px; }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: minmax(0,1fr); max-width: 740px; }
+    .content { min-height: 70vh; }
   }
 </style>

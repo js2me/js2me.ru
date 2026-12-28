@@ -20,7 +20,8 @@ Astro собирает каждую страницу на английском (
 ## Содержимое
 
 - Контакты, опыт работы и стек — `src/data/profile.ts`.
-- Избранные проекты и примеры — `src/components/projects.astro`. Остальные проекты — `src/data/projects.ts`.
+- Избранные проекты — `src/data/featured.ts`, остальные — `src/data/projects.ts`. Разметка каталога — `src/components/projects.astro`, синхронизация меню с прокруткой — `src/components/catalog.ts`.
+- Примеры для Swagger создаёт `swagger-typescript-api` при сборке в `src/data/api-examples.ts`.
 - [Скриншот из репозитория GitHome](https://github.com/js2me/githome/blob/main/docs/screenshots/code-review.webp) хранится в `src/assets/githome-code-review.webp`.
 - Скриншоты [Paseo Browser](https://github.com/js2me/paseo-browser/blob/main/assets/native-desktop.png) и [Paseo Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/desktop.png), а также [значок Pulse](https://github.com/js2me/paseo-pulse/blob/main/assets/icon.svg) хранятся в `src/assets/`. Описания плагинов — в `src/data/projects.ts`.
 - Скриншот `src/assets/volkino-home.webp` снят в [VolKino](https://github.com/js2me/Volkino/tree/b0a84cac53baa6064bfcbaf6fce30b4d51186028) на экране «Подборки» в обычной теме. Для съёмки использовались `npm run dev:mock`, встроенный тестовый каталог и окно 1920×1080. Значок взят из `app/icon-large.png`.

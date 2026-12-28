@@ -142,8 +142,9 @@ export function sculpture(pre: HTMLPreElement) {
         pre.append(span);
       }
       span.style.color = color;
-      if (span.firstChild) span.firstChild.nodeValue = text;
-      else span.textContent = text;
+      // Each run can start in a different cell on the next frame.
+      // A new text node avoids reporting the moving glyphs as a layout shift.
+      span.textContent = text;
       text = '';
     }
     for (let i = 0; i < ink.length; i++) {

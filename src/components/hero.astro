@@ -8,7 +8,7 @@ import { i18n } from '../i18n';
 
 const { t, home, name, city } = i18n(Astro.params.lang);
 ---
-<section class="hero container" aria-labelledby="intro" data-shape="knot">
+<section class="hero" id="about" aria-labelledby="intro">
   <figure>
     <div class="portrait">
       <picture>
@@ -25,18 +25,18 @@ const { t, home, name, city } = i18n(Astro.params.lang);
     <strong>{name}</strong><span>/</span>{t('Lead engineer at VK', 'ведущий разработчик в VK')}
     <small>{city} <span>/</span> UTC+3</small>
   </p>
-  <h1 id="intro">{t('Frontend', 'Фронтенд')}<span>.</span><br />Open source<span>.</span></h1>
+  <h1 id="intro">{t('Frontend', 'Фронтенд')}<span>.</span> Open source<span>.</span></h1>
   <div class="summary">
     <p>
-      <strong>{t('Hi, I’m Sergey!', 'Всем привет! Я Серёга.')}</strong>
+      <strong>{t('Hi, I’m Sergey!', 'Всем привет! Я Сергей.')}</strong>
       {t(
         'I’ve been a frontend developer since 2015. At',
         'Пишу фронт с 2015 года. Сейчас в',
       )}
       <a href={t('https://vk.company/en/', 'https://vk.company/ru/')} target="_blank" rel="noopener noreferrer">VK</a>
       {t(
-        'I build tools for AI agents and work on our internal infrastructure.',
-        'делаю тулзы для AI-агентов и занимаюсь внутренней инфраструктурой.',
+        'I build tools for AI agents and help build services for our internal infrastructure.',
+        'делаю тулзы для AI-агентов и участвую в разработке сервисов для внутренней инфраструктуры компании.',
       )}
     </p>
     <p>
@@ -57,6 +57,7 @@ const { t, home, name, city } = i18n(Astro.params.lang);
     <div class="pair">
       <a href={profiles.github} target="_blank" rel="noopener noreferrer"><Icon name="github" size={16} />github.com/js2me</a>
       <a href={profiles.telegram} target="_blank" rel="noopener noreferrer"><Icon name="telegram" size={16} />t.me/js2me</a>
+      <a class="linkedin" href={profiles.linkedin} target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={16} />LinkedIn</a>
     </div>
     <div class="pair">
       <div class="mail"><a href={'mailto:' + email}><Icon name="mail" size={16} />{email}</a><CopyEmail /></div>
@@ -76,138 +77,49 @@ const { t, home, name, city } = i18n(Astro.params.lang);
 <style>
   .hero {
     display: grid;
-    grid-template-columns: min(22vw, 300px) minmax(0, 1fr);
-    grid-template-areas: 'photo byline' 'photo intro' 'photo summary' '. socials';
-    column-gap: min(3.6vw, 52px);
-    align-items: start;
-    padding-block: clamp(56px, 5.3vw, 80px);
+    grid-template-columns: min(18vw, 222px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 14px clamp(24px, 3vw, 40px);
+    padding: 76px 0 36px;
+    border-bottom: 1px solid var(--line);
   }
-  figure { grid-area: photo; }
-  .portrait {
-    position: relative;
-    aspect-ratio: 4/5;
-    overflow: hidden;
-    background: #17191b;
-    box-shadow: 0 0 0 1px var(--line);
-  }
-  picture, .portrait img, canvas { display: block; object-fit: cover; width: 100%; height: 100%; }
-  .portrait img { filter: saturate(.62) brightness(.84) contrast(1.1); }
-  .portrait::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, #0d0e104d, transparent 30%, transparent 70%, #0d0e1033);
-  }
-  canvas {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  /* Show the portrait while the canvas loads, even if the script fails. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    canvas:not(.started) { background: var(--bg); animation: uncover .2s both; }
-  }
-  @keyframes uncover { from { opacity: .55; } to { opacity: 0; } }
+  figure { grid-row: 1/4; }
+  .portrait { position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 8px; }
+  img, canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  canvas { position: absolute; inset: 0; pointer-events: none; }
   canvas.assembled { transition: opacity .4s; }
   .portrait:hover canvas.assembled { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) {
-    canvas { display: none; }
-  }
-  figcaption {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    color: var(--muted);
-    font: 500 13px/1.45 var(--mono);
-  }
-  figcaption span, .byline span { color: var(--purple); }
-  .byline {
-    grid-area: byline;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    font: 500 14px/1.6 var(--mono);
-    margin-bottom: 22px;
-  }
-  .byline strong { display: inline-flex; gap: 11px; align-items: center; font-weight: 550; color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { canvas { display: none; } }
+  figcaption, .byline, .socials { font: 500 13px/1.6 var(--mono); }
+  figcaption { margin-top: 12px; color: var(--muted); font-size: 12px; }
+  .byline strong { color: var(--accent); }
+  .byline span, figcaption span { color: var(--purple); margin-inline: 6px; }
   .byline small { display: none; }
-  .byline strong::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-  h1 { grid-area: intro; font-size: clamp(45px, 4.6vw, 66px); line-height: 1.06; letter-spacing: -.063em; font-weight: 800; }
-  h1 span { color: var(--orange); }
-  .summary { grid-area: summary; max-width: 606px; margin-top: 23px; }
-  .summary p { font-size: clamp(16px, 1.18vw, 17px); line-height: 1.64; letter-spacing: -.012em; }
-  .summary p + p { margin-top: .65em; }
-  .repository { display: inline-block; }
-  .stars {
-    display: inline-flex;
-    padding: 2px 6px;
-    gap: 5px;
-    align-items: center;
-    vertical-align: .08em;
-    margin-left: 7px;
-    border: 1px solid var(--edge);
-    font: 500 12px/1.1 var(--mono);
-  }
-  .stars :global(svg) { color: var(--orange); }
-  .socials, .pair, .socials a, .mail { display: flex; align-items: center; }
-  .socials {
-    grid-area: socials;
-    margin-top: 21px;
-    flex-wrap: wrap;
-    gap: 4px 20px;
-    font: 550 14px/2.2 var(--mono);
-  }
-  .pair { flex-wrap: wrap; gap: inherit; }
-  .socials a { gap: 8px; }
-  .boosty :global(svg) { color: var(--orange); }
+  h1 span, .stars :global(svg), .boosty :global(svg) { color: var(--orange); }
+  .summary p + p { margin-top: 12px; }
+  .stars { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font: 550 12px var(--mono); }
+  .actions, .socials, .pair, .socials a, .mail { display: flex; align-items: center; }
+  .actions { margin-top: 22px; gap: 12px; flex-wrap: wrap; }
+  .actions .button { min-height: 40px; }
+  .socials { grid-column: 1/-1; margin-top: 12px; }
+  .socials, .pair { flex-wrap: wrap; gap: 8px 22px; }
+  .socials a { gap: 7px; min-height: 32px; }
   .socials a::before { content: '>'; color: var(--purple); }
-  .mail { align-items: stretch; }
-  @media (min-width: 1024px) {
-    .hero { padding-right: min(22.5vw, 316px); }
-    .socials { margin-right: -80px; }
+  @media (min-width: 901px) { .socials .linkedin { display: none; } }
+  @media (max-width: 900px) {
+    .hero { padding: 30px 0; grid-template-columns: 28% 1fr; }
+    .actions { gap: 20px; }
   }
-  @media (max-width: 1350px) {
-    .socials { font-size: 13px; gap: 4px 13px; }
-  }
-  @media (max-width: 1200px) {
-    .byline { font-size: 13px; gap: 10px; }
-    figcaption { font-size: 12px; gap: 6px; }
-  }
-  @media (min-width: 761px) and (max-width: 1023px) {
-    .hero { grid-template-columns: 29% 1fr; }
-    .socials { grid-column: 1/-1; margin-top: 30px; }
-  }
-  @media (max-width: 760px) {
-    .hero {
-      grid-template-columns: clamp(71px, 19vw, 104px) 1fr;
-      grid-template-areas: 'byline byline' 'photo intro' 'summary summary' 'socials socials';
-      gap: 0 16px;
-      padding-block: 42px 48px;
-    }
-    figcaption { display: none; }
-    .byline { flex-wrap: wrap; gap: 3px 9px; font-size: 13px; }
-    .byline small { display: block; color: var(--muted); font-size: 12px; width: 100%; padding-left: 18px; }
-    h1 { align-self: center; font-size: clamp(31px, 10.5vw, 54px); }
-    .summary p { font-size: 16px; }
-    .socials { gap: 7px 16px; }
-  }
-  @media (max-width: 465px) {
-    .actions { display: grid; grid-template-columns: 1fr 1fr; }
-    .actions :global(.resume .button:first-child) { flex: 1; }
-  }
-  @media (max-width: 390px) {
-    .byline > span { display: none; }
-    .byline { display: grid; padding-left: 18px; }
-    .byline strong { margin-left: -18px; }
-    .byline small { padding-left: 0; }
-  }
-  @media (max-width: 375px) {
-    .hero { column-gap: 12px; }
-    h1 { font-size: 9.8vw; }
-  }
-  @media (max-width: 355px) {
-    .socials { font-size: 12px; gap: 6px 10px; }
-    .socials a { gap: 5px; }
+  @media (max-width: 620px) {
+    .hero { grid-template-columns: 36% 1fr; gap: 10px 18px; padding: 22px 0; }
+    figure { grid-row: 1/3; }
+    figcaption, .byline strong, .byline > span { display: none; }
+    .byline { align-self: end; font-size: 12px; color: var(--accent); }
+    .byline small { display: block; color: var(--muted); font-size: 11px; }
+    h1 { font-size: clamp(23px, 7vw, 30px); }
+    .summary { grid-column: 1/-1; margin-top: 8px; font-size: 15px; }
+    .socials, .pair { gap: 0 12px; font-size: 12px; }
+    .socials { margin-top: 4px; }
+    .socials a::before { display: none; }
   }
 </style>

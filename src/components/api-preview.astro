@@ -1,83 +1,168 @@
 ---
 import { Code } from 'astro:components';
+import Icon from './icon.astro';
+import { examples, methods, idTypes } from '../data/api-examples';
 import { i18n } from '../i18n';
+
+interface Props { hint: string }
+const { hint } = Astro.props;
 const { t } = i18n(Astro.params.lang);
-const schema = `paths:
-  /users/{id}:
-    get:
-      operationId: getUser
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: integer }
-      responses:
-        '200':
-          $ref: ./user-response.yaml`;
-const client = `getUser: (
-  id: number,
-  params: RequestParams = {},
-) =>
-  this.request<User, any>({
-    path: \`/users/\${id}\`,
-    method: "GET",
-    format: "json",
-    ...params,
-  })`;
+const variants = await examples;
+const copyLabel = t('Copy generated method', 'Скопировать метод');
 ---
-<fieldset class="editor">
-  <legend class="sr-only">{t('API client generation example', 'Пример генерации API-клиента')}</legend>
-  <div class="files">
-    <label><input class="sr-only" type="radio" name="file" checked />openapi.yaml</label>
-    <label><input class="sr-only" type="radio" name="file" />api.ts</label>
+<div class="demo">
+  <div class="file"><span class="file-icon" aria-hidden="true">{'{}'}</span> openapi.yaml</div>
+  <div class="input">
+    <div class="params">
+      <div>
+        <span class="choice">
+          <select aria-label={t('HTTP method', 'HTTP-метод')} name="method" disabled>
+            {methods.map(method => <option>{method}</option>)}
+          </select>
+          <Icon name="chevron" size={14} />
+        </span>
+        <span>/users/&#123;<span class="key">id</span>&#125;</span>
+      </div>
+      <div><span><span class="key">operationId</span>: <span id="operation">{variants[0].operationId}</span></span></div>
+      <div>
+        <span><span class="key">type</span>:</span>
+        <span class="choice">
+          <select aria-label={t('Type of id', 'Тип id')} name="type" disabled>
+            {idTypes.map(type => <option>{type}</option>)}
+          </select>
+          <Icon name="chevron" size={14} />
+        </span>
+      </div>
+    </div>
+    <p>{hint}</p>
   </div>
-  <div class="schema"><Code code={schema} lang="yaml" theme="github-dark" /></div>
-  <div class="client"><Code code={client} lang="ts" theme="github-dark" /></div>
-  <p><span>GET</span> /users/&#123;id&#125;</p>
-</fieldset>
+
+  <div class="file">
+    <span class="file-icon" aria-hidden="true">TS</span> api.ts
+    <button type="button" aria-label={copyLabel} title={copyLabel} hidden
+      data-done={t('Copied', 'Скопировано')} data-error={t('Could not copy', 'Не удалось скопировать')}>
+      <span role="status"></span><Icon name="copy" size={16} />
+    </button>
+  </div>
+  <div class="output" aria-live="polite" aria-atomic="true">
+    {variants.map(({ method, type, operationId, code }, i) => (
+      <div data-method={method} data-type={type} data-operation={operationId} hidden={i !== 0}>
+        <Code code={code} lang="ts" wrap theme="github-dark" transformers={[{
+          span(node, line, _col, _lineElement, token) {
+            if (line === 1 && ['number', 'string'].includes(token.content.trim())) node.properties.className = ['id-type'];
+            if (token.content === operationId) node.properties.style = 'color:var(--orange)';
+            if (token.content === 'User' || token.content === 'void' || token.content === 'request') node.properties.style = 'color:var(--accent)';
+          },
+        }]} />
+      </div>
+    ))}
+  </div>
+  <svg class="wire" aria-hidden="true"><path/><circle r="3"/><path class="tip" d="M-4 -5L0 0 4 -5"/></svg>
+</div>
+
+<script>
+  const demo = document.querySelector<HTMLElement>('.demo')!;
+  const method = demo.querySelector<HTMLSelectElement>('[name=method]')!;
+  const type = demo.querySelector<HTMLSelectElement>('[name=type]')!;
+  const variants = demo.querySelectorAll<HTMLElement>('[data-operation]');
+  const operation = demo.querySelector<HTMLElement>('#operation')!;
+  const copy = demo.querySelector('button')!;
+  const feedback = copy.querySelector('span')!;
+  const wire = demo.querySelector<SVGSVGElement>('.wire')!;
+  const activeCode = () => demo.querySelector<HTMLElement>('[data-operation]:not([hidden])')!;
+
+  // Measure the rendered tokens so the connector follows font loading and wrapping.
+  function connect() {
+    const token = activeCode().querySelector('.id-type');
+    if (!demo.clientWidth || !token) return;
+    const box = demo.getBoundingClientRect();
+    const from = type.getBoundingClientRect();
+    const to = token.getBoundingClientRect();
+    const x1 = from.left - box.left + from.width / 2;
+    const y1 = from.bottom - box.top;
+    const x2 = to.left - box.left + to.width / 2;
+    const y2 = to.top - box.top - 5;
+    wire.querySelector('path')!.setAttribute('d', `M${x1} ${y1} C${x1} ${y1+42}, ${x2} ${y2-42}, ${x2} ${y2}`);
+    wire.querySelector('circle')!.setAttribute('transform', `translate(${x1} ${y1})`);
+    wire.querySelector('.tip')!.setAttribute('transform', `translate(${x2} ${y2})`);
+  }
+
+  function update() {
+    for (const snippet of variants) {
+      snippet.hidden = snippet.dataset.method !== method.value || snippet.dataset.type !== type.value;
+    }
+    operation.textContent = activeCode().dataset.operation!;
+    feedback.textContent = '';
+    connect();
+  }
+
+  for (const field of [method, type]) {
+    field.disabled = false;
+    field.addEventListener('change', update);
+  }
+  update();
+  window.addEventListener('pageshow', update);
+  new ResizeObserver(connect).observe(demo);
+  document.fonts.ready.then(connect);
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    let timer: number;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(activeCode().querySelector('code')!.textContent!);
+        feedback.textContent = copy.dataset.done!;
+      } catch {
+        feedback.textContent = copy.dataset.error!;
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => { feedback.textContent = ''; }, 1800);
+    });
+  }
+</script>
 
 <style>
-  .editor {
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 10px;
-    background: #121419;
-    color: var(--body);
-    border: 1px solid #34373f;
-    font: 500 clamp(12px, 1vw, 14px)/1.62 var(--mono);
-  }
-  .files { display: flex; background: #1a1c23; border-bottom: 1px solid #34373f; }
-  label {
+  .demo { position: relative; font: 500 14px/1.72 var(--mono); color: var(--fg); }
+  .file { display: flex; gap: 10px; align-items: center; color: var(--orange); font-weight: 600; min-height: 32px; }
+  .file::after { content: ''; flex: 1; height: 1px; background: var(--line); margin-left: 8px; }
+  .file-icon { font-size: 13px; font-weight: 800; letter-spacing: -.07em; }
+  button { order: 1; display: flex; min-height: 32px; align-items: center; padding-inline: 6px; gap: 8px; color: var(--muted); font-size: 12px; }
+  button:hover { color: var(--accent); }
+  .input { margin: 14px 0 25px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .input p { color: var(--muted); font: 500 14px/1.58 var(--sans); width: min(39%, 244px); }
+  .params { display: grid; gap: 7px; }
+  .params > div { display: flex; align-items: center; gap: 12px; }
+  .key { color: var(--purple); }
+  .choice { display: inline-flex; align-items: center; position: relative; color: var(--accent); }
+  select {
+    font: 600 14px/1.4 var(--mono);
+    border: 1px solid #519965;
+    background: #14231a;
+    color: inherit;
+    appearance: none;
+    border-radius: 5px;
+    padding: 5px 29px 5px 10px;
+    min-height: 34px;
     cursor: pointer;
-    padding: 12px 18px;
-    border-right: 1px solid #34373f;
-    font-size: 13px;
-    border-top: 2px solid transparent;
   }
-  label:hover { color: var(--fg); }
-  label:has(:checked) { color: var(--fg); background: #121419; border-top-color: var(--purple); }
-  label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
-  .schema, .client { padding: 1.5em; overflow-x: auto; }
-  .client { display: none; }
-  .editor:has(label:last-child :checked) .schema { display: none; }
-  .editor:has(label:last-child :checked) .client { display: block; }
-  .editor :global(pre) { min-height: 12lh; background: transparent !important; }
-  .editor :global(pre), .editor :global(code) { font: inherit; }
-  .editor :global(.line) { counter-increment: line; }
-  .editor :global(.line)::before {
-    display: inline-block;
-    width: 2.2em;
-    color: #767d8e;
-    content: counter(line);
-    user-select: none;
+  select:hover { border-color: var(--accent); }
+  @media (scripting: none) {
+    select:disabled { opacity: 1; border: none; padding: 0; font-size: inherit; min-height: 0; }
+    select:disabled + :global(svg), .input p { display: none; }
   }
-  p { padding: 11px 1.5em; border-top: 1px solid #30343d; color: var(--body); }
-  p span { color: var(--accent); margin-right: 8px; }
-  @media (max-width: 420px) {
-    .editor { font-size: clamp(10px, 3vw, 12px); }
-    .schema, .client { padding: 16px 10px; }
-    .editor :global(.line)::before { width: 1.55em; }
+  .choice :global(svg) { position: absolute; right: 8px; pointer-events: none; }
+  .output { margin-top: 16px; min-height: 7lh; }
+  .output :global(pre) { background: none !important; font: inherit; }
+  .output :global(code) { font: inherit; overflow-wrap: anywhere; }
+  .output :global(.id-type) { color: var(--purple) !important; background: #bf9bff22; box-shadow: 0 0 0 2px #bf9bff22; border-radius: 2px; }
+  .wire:not(:has(path:first-child[d])) { visibility: hidden; }
+  .wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: var(--purple); fill: none; stroke-width: 1.5; }
+  .wire circle { fill: var(--purple); }
+  @media (max-width: 580px) {
+    .input { margin-top: 8px; }
+    .input p { width: 100%; margin-bottom: 14px; font-size: 13px; }
+    .params { gap: 8px; }
+    .input { display: flex; flex-direction: column-reverse; gap: 0; align-items: stretch; }
+    select { min-height: 40px; }
+    .output { font-size: 13px; min-height: 8lh; }
   }
 </style>

@@ -13,10 +13,15 @@ const downloadLabel = t('Download résumé (PDF, in Russian)', 'Скачать �
   </a>
 </div>
 <style>
-  .resume { display: inline-flex; }
-  .resume .download { padding: 0; width: 44px; margin-left: -1px; }
-  .resume a:hover, .resume a:focus-visible { z-index: 1; }
-  @media (max-width: 400px) {
-    .resume .download { width: 39px; }
+  .resume { display: flex; align-items: stretch; }
+  .resume .button { flex: 1; min-height: 40px; font-size: 14px; }
+  .resume .download { flex: none; width: 44px; padding: 0; margin-left: -1px; border-radius: 0 5px 5px 0; }
+  .resume a:first-child { border-radius: 5px 0 0 5px; }
+  .resume a:hover, .resume a:focus-visible { position: relative; }
+  @media (max-width: 900px) {
+    .resume { grid-column: 3; grid-row: 2; }
+    .resume .button { font: 600 14px var(--sans); border: none; color: var(--accent); min-height: 32px; padding: 0; gap: 5px; }
+    .resume .download { display: none; }
   }
+  @media (max-width: 540px) { .resume .button { font-size: 13px; } }
 </style>

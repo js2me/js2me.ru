@@ -1,30 +1,73 @@
 ---
 import type { ImageMetadata } from 'astro';
+import Icon from './icon.astro';
 import { i18n } from '../i18n';
 
-interface Props {
-  name: string;
-  image: ImageMetadata;
-  alt: string;
-}
-
+interface Props { name: string; image: ImageMetadata; alt: string }
 const { name, image, alt } = Astro.props;
 const { t } = i18n(Astro.params.lang);
+const label = t(`Enlarge the ${name} screenshot`, `Увеличить скриншот ${name}`);
 ---
-<a class="screenshot" href={image.src} target="_blank" rel="noopener noreferrer"
-  aria-label={t(`Open the full-size ${name} screenshot`, `Открыть скриншот ${name} в полном размере`)}
-  title={t('View full size', 'Открыть в полном размере')}>
+<a class="screenshot" href={image.src} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
   <img src={image.src} width={image.width} height={image.height} alt={alt} loading="lazy" />
+  <span><Icon name="expand" size={18} /></span>
 </a>
-
+<dialog aria-label={label}>
+  <div>
+    <a href={image.src} target="_blank" rel="noopener noreferrer">
+      {t('Original', 'Оригинал')} <Icon name="external" size={15} />
+    </a>
+    <button type="button" aria-label={t('Close', 'Закрыть')} autofocus><Icon name="close" size={20} /></button>
+  </div>
+</dialog>
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.screenshot')) {
+    const dialog = link.nextElementSibling as HTMLDialogElement;
+    if (!dialog.showModal) continue;
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      if (!dialog.querySelector('img')) {
+        const image = link.querySelector('img')!.cloneNode() as HTMLImageElement;
+        image.loading = 'eager';
+        dialog.append(image);
+      }
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', event => {
+      if (event.target instanceof Element && !event.target.closest('a')) dialog.close();
+    });
+  }
+</script>
 <style>
   .screenshot {
+    position: relative;
     display: block;
     border: 1px solid var(--edge);
-    border-radius: 10px;
+    border-radius: 7px;
     overflow: hidden;
     cursor: zoom-in;
   }
   .screenshot:hover { border-color: var(--accent); }
   .screenshot img { display: block; width: 100%; height: auto; }
+  .screenshot span {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    background: #101114ee;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--edge);
+    border-radius: 5px;
+  }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  dialog { margin: auto; padding: 0; background: transparent; border: none; max-width: 96vw; max-height: 96dvh; }
+  dialog::backdrop { background: #050609eb; }
+  dialog div { display: flex; justify-content: flex-end; align-items: center; gap: 20px; }
+  dialog button { height: 44px; width: 44px; }
+  dialog a { font: 500 14px var(--mono); }
+  dialog button:hover { color: var(--accent); }
+  dialog img { display: block; width: auto; height: auto; max-width: 96vw; max-height: calc(96dvh - 46px); cursor: zoom-out; }
 </style>

@@ -1,199 +1,221 @@
 ---
 import Icon from './icon.astro';
-import { profiles } from '../data/profile';
+import Profile from './profile.astro';
+import ResumeLink from './resume-link.astro';
+import { getFeatured } from '../data/featured';
+import { getOtherProjects } from '../data/projects';
 import { i18n } from '../i18n';
 
 interface Props { alternate: string }
 const { alternate } = Astro.props;
-const { t, home, resume, resumeTitle } = i18n(Astro.params.lang);
-const nextLang = t('ru', 'en');
-const switchLabel = t('Перейти на русский', 'Switch to English');
-const navigation = [
-  ['about', t('experience', 'опыт')],
-  ['projects', t('projects', 'проекты')],
-  ['stack', t('stack', 'стек')],
-  ['blog-preview', t('blog', 'блог')],
-  ['contacts', t('contact', 'контакты')],
-];
-const blog = Astro.url.pathname.startsWith(home + 'blog');
+const { t, home, lang } = i18n(Astro.params.lang);
+const blog = Astro.url.pathname.startsWith(home + 'blog/');
+const projects = getFeatured(t);
+const more = getOtherProjects(t);
+const title = t('Projects', 'Проекты');
+const other = t('More projects', 'Другие проекты');
 ---
 <a class="skip" href="#main">{t('Skip to content', 'К содержимому')}</a>
-<header>
-  <div class="container bar">
-    <a href={home} class="logo" aria-label={t('js2me, home', 'js2me, главная')}><span>~/</span>js2me</a>
-    <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" aria-label={t('Menu', 'Меню')}>
-      <span></span><span></span>
-    </button>
-    <nav id="navigation" aria-label={t('Main navigation', 'Основные разделы')}>
-      {navigation.map(([id, label]) =>
-        <a href={home + (id === 'blog-preview' ? 'blog/' : '#' + id)}
-          data-section={id} aria-current={blog && id === 'blog-preview' ? 'page' : undefined}>{label}</a>
-      )}
-    </nav>
-    <div class="tools">
-      <a href={profiles.github} aria-label="GitHub" target="_blank" rel="noopener noreferrer"><Icon name="github" size={20} /></a>
-      <a href={profiles.linkedin} aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" size={21} /></a>
-      <a href={profiles.telegram} aria-label="Telegram" target="_blank" rel="noopener noreferrer"><Icon name="telegram" size={20} /></a>
-      <a class="language" href={alternate} hreflang={nextLang} lang={nextLang}
-        aria-label={nextLang.toUpperCase() + ' — ' + switchLabel} title={switchLabel}>{nextLang.toUpperCase()}</a>
-      <a class="button" href="/cv.pdf" hreflang="ru" title={resumeTitle} target="_blank" rel="noopener noreferrer">
-        {resume} <Icon name="external" size={15} />
-      </a>
-    </div>
-  </div>
+<header class="sidebar">
+  <Profile />
+  <nav class="catalog" aria-label={title}>
+    <h2>{title}</h2>
+    <details class="picker" open>
+      <summary>
+        <span>{title}</span>
+        <Icon name="chevron" size={17} />
+      </summary>
+      <ol>
+        {projects.map(({ id, name }, i) => (
+          <li>
+            <a href={home + '#' + id} data-for={id}>
+              <span class="num">{String(i+1).padStart(2, '0')}</span>
+              {i === 0 ? 'Swagger' : name}
+              <Icon name="right" size={16} />
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="more" href={home + '#other-projects'} data-for="other-projects">
+            {other} <span>+{more.length}</span>
+          </a>
+        </li>
+        {blog && <li class="mobile-cv"><a href="/cv.pdf" hreflang="ru">{t('Résumé', 'Резюме')} ↗</a></li>}
+      </ol>
+    </details>
+    <script is:inline>
+      // Collapse before first paint while keeping the links visible without JS.
+      if (matchMedia('(max-width: 900px)').matches) document.currentScript.previousElementSibling.open = false;
+    </script>
+  </nav>
+  <nav class="menu" aria-label={t('Main navigation', 'Основные разделы')}>
+    <a data-for="experience" href={home + '#experience'}><Icon name="person" size={17} />{t('Experience', 'Опыт')}</a>
+    <a class="stack-link" data-for="stack" href={home + '#stack'}><span aria-hidden="true">&lt;/&gt;</span>{t('Stack', 'Стек')}</a>
+    <a data-for="blog-preview" href={home + (blog ? 'blog/' : '#blog-preview')} aria-current={blog ? 'page' : undefined}><Icon name="book" size={17} />{t('Blog', 'Блог')}</a>
+    <a data-for="contacts" href={home + '#contacts'}><Icon name="mail" size={17} />{t('Contact', 'Контакты')}</a>
+  </nav>
+  <ResumeLink />
 </header>
-
+<nav class="locale" aria-label={t('Language', 'Язык')}>
+  {(['ru', 'en'] as const).map(code => code === lang
+    ? <span aria-current="true">{code.toUpperCase()}</span>
+    : <a href={alternate} hreflang={code} aria-label={code === 'ru' ? 'RU — Русский' : 'EN — English'}>{code.toUpperCase()}</a>
+  )}
+</nav>
 <script>
-  const header = document.querySelector('header')!;
-  const language = header.querySelector<HTMLAnchorElement>('.language')!;
-  language.addEventListener('click', () => {
-    const target = new URL(language.href);
-    target.hash = location.hash;
-    target.search = location.search;
-    target.searchParams.delete('lang');
+  const locale = document.querySelector<HTMLAnchorElement>('.locale a')!;
+  function localizeLinks() {
+    const next = new URL(locale.href);
+    next.hash = location.hash;
+    next.search = location.search;
+    next.searchParams.delete('lang');
+    if (locale.hreflang === 'en') next.searchParams.set('lang', 'en');
+    locale.href = next.href;
+  }
+  localizeLinks();
+  window.addEventListener('hashchange', localizeLinks);
+  locale.addEventListener('click', () => {
     try {
-      localStorage.setItem('js2me.language', language.hreflang);
-    } catch {
-      target.searchParams.set('lang', language.hreflang);
-    }
-    language.href = target.href;
+      localStorage.setItem('js2me.language', locale.hreflang);
+      const search = new URLSearchParams(location.search);
+      search.delete('lang');
+      locale.search = search.toString();
+    } catch {}
   });
 
-  // Keep an explicit English link usable across pages even when storage is blocked.
   if (document.documentElement.lang === 'en' && new URLSearchParams(location.search).get('lang') === 'en') {
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
-      if (link !== language && link.pathname.endsWith('/')) link.search = '?lang=en';
+      if (link.pathname.endsWith('/') && link.hreflang !== 'ru') link.search = '?lang=en';
     }
   }
 
-  const menu = header.querySelector('button')!;
-  const close = () => menu.setAttribute('aria-expanded', 'false');
-  menu.addEventListener('click', () => {
-    menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
-  });
-  document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target as Node)) close();
-  });
-  header.addEventListener('focusout', (event) => {
-    if (!header.contains(event.relatedTarget as Node)) close();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-      close();
-      menu.focus();
+  const picker = document.querySelector<HTMLDetailsElement>('.picker')!;
+  const mobile = matchMedia('(max-width: 900px)');
+  const adapt = () => { picker.open = !mobile.matches; };
+  adapt();
+  picker.classList.add('ready');
+  picker.addEventListener('focusout', event => {
+    if (mobile.matches && event.relatedTarget instanceof Node && !picker.contains(event.relatedTarget)) {
+      picker.open = false;
     }
   });
-
-  const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-section]')];
-  const sections = links.map(link => document.getElementById(link.dataset.section!));
-  if (sections.every(Boolean)) {
-    let current = -1;
-    function trackSection() {
-      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      let index = sections.findLastIndex(section => section!.getBoundingClientRect().top <= window.innerHeight * 0.32);
-      if (bottom) index = links.length - 1;
-      if (current === index) return;
-      links[current]?.removeAttribute('aria-current');
-      links[index]?.setAttribute('aria-current', 'location');
-      current = index;
+  mobile.addEventListener('change', adapt);
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mobile.matches && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary')!.focus();
     }
-    trackSection();
-    window.addEventListener('scroll', trackSection, { passive: true });
-    window.addEventListener('resize', trackSection);
-  }
+  });
+  document.addEventListener('click', event => {
+    if (mobile.matches && picker.open && event.target instanceof Element && !event.target.closest('.picker summary')) {
+      picker.open = false;
+    }
+  });
 </script>
-
 <style>
-  .skip {
-    position: fixed;
-    top: 8px;
-    left: 8px;
-    background: var(--accent);
-    color: var(--bg);
-    padding: 8px 15px;
-    transform: translateY(-150%);
-    z-index: 20;
-  }
-  .skip:focus { transform: none; }
-  header {
+  .skip { position: absolute; top: 0; left: 0; transform: translateY(-110%); z-index: 5; padding: 10px 16px; color: var(--bg); background: var(--accent); }
+  .skip:focus { transform: translateY(0); color: var(--bg); }
+  .sidebar {
+    display: flex;
+    flex-direction: column;
     position: sticky;
     top: 0;
-    z-index: 10;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    font: 500 14px var(--mono);
+    align-self: start;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: clamp(26px, 5vh, 54px) 25px 30px 0;
+    border-right: 1px solid var(--line);
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
   }
-  .bar, nav, .tools, .tools a {
+  .sidebar > * { flex-shrink: 0; }
+  .catalog { margin: clamp(24px, 4.5vh, 50px) 0 18px; }
+  h2 { font: 550 12px/1.4 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; margin: 0 0 14px; }
+  summary { display: none; }
+  ol, .menu { display: grid; gap: 3px; }
+  h2, ol a, .menu a { padding-inline: 12px; }
+  ol a, .menu a {
     display: flex;
     align-items: center;
+    gap: 14px;
+    border-radius: 5px;
+    min-height: 40px;
+    font: 500 14px/1.4 var(--mono);
+    letter-spacing: -.025em;
   }
-  .bar { height: var(--header); justify-content: space-between; }
-  .logo { font-size: 19px; }
-  nav { gap: clamp(23px, 2.4vw, 36px); margin-left: 3vw; }
-  nav a { position: relative; padding: 12px 0; color: var(--muted); }
-  nav a[aria-current] { color: var(--accent); }
-  nav a[aria-current]::before { color: var(--purple); content: '~/'; position: absolute; right: 100%; }
-  .tools { gap: 12px; }
-  .tools a:not(.button) { justify-content: center; width: 33px; height: 42px; color: var(--body); }
-  .tools a.language { color: var(--purple); font-weight: 650; }
-  .tools a:not(.button):hover { color: var(--accent); }
-  .tools .button { min-height: 40px; padding: 0 16px; font-size: 14px; margin-left: 3px; }
-  .menu { display: none; }
-  @media (max-width: 1070px) {
-    nav { margin: 0; }
-    .tools a:not(.button, .language) { display: none; }
+  ol a:hover, .menu a:hover { color: var(--fg); background: var(--hover); }
+  ol a[aria-current] { color: var(--bg); background: var(--accent); font-weight: 690; }
+  .num { font-size: 12px; color: var(--muted); }
+  [aria-current] .num, [aria-current].more span { color: currentColor; opacity: .7; }
+  ol :global(svg) { margin-left: auto; visibility: hidden; }
+  ol a[aria-current] :global(svg), ol a:hover :global(svg) { visibility: visible; }
+  .more { justify-content: space-between; margin-top: 4px; }
+  .more span { color: var(--purple); font-size: 13px; }
+  .menu { border-top: 1px solid var(--line); padding: 18px 0 24px; margin-bottom: auto; }
+  .menu a { font: 570 15px/1.4 var(--sans); }
+  .menu a :global(svg) { color: var(--muted); }
+  .stack-link span { width: 17px; color: var(--muted); font: 600 11px var(--mono); }
+  .menu a[aria-current="location"] { color: var(--bg); background: var(--accent); }
+  .menu a[aria-current="location"] :is(span, :global(svg)) { color: inherit; }
+  .menu a[aria-current="page"], .menu a:hover :global(svg) { color: var(--accent); }
+  .locale {
+    position: absolute; top: 29px; right: 0;
+    display: flex; align-items: center; gap: 10px;
+    color: var(--muted);
+    font: 500 13px/1 var(--mono);
   }
-  @media (max-width: 760px) {
-    .logo { font-size: 17px; }
-    .tools { margin-left: auto; gap: 6px; }
-    .tools .button { padding: 0 13px; font-size: 13px; }
-    .menu {
-      display: grid;
-      align-content: center;
-      gap: 6px;
-      width: 44px;
-      height: 44px;
-      margin: 0 0 0 4px;
-      justify-content: end;
-      order: 1;
-    }
-    .menu span { height: 1.5px; background: currentColor; width: 21px; }
-    .menu[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
-    .menu[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
-    nav {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      padding: 10px var(--gutter) 18px;
-      background: var(--bg);
-      border-block: 1px solid var(--line);
-      box-shadow: 0 20px 20px #0006;
-      max-height: calc(100dvh - var(--header));
-      overflow: auto;
-      display: none;
-    }
-    .menu[aria-expanded="true"] + nav { display: grid; gap: 0; }
-    nav a { padding-left: 18px; }
-    nav a[aria-current]::before { left: 0; }
+  .locale :first-child { order: -1; }
+  .locale::before { content: '/'; color: var(--edge); }
+  .locale a, .locale span { padding-block: 10px; }
+  .locale span { color: var(--accent); }
+  @media (min-width: 901px) and (max-height: 850px) {
+    .sidebar { padding-block: 22px; }
+    .catalog { margin: 23px 0 12px; }
+    .menu { padding: 12px 0 15px; }
+    ol a, .menu a { min-height: 35px; }
+    h2 { margin-bottom: 9px; }
   }
-  @media (max-width: 760px) and (scripting: none) {
-    header { position: static; }
-    .bar { height: auto; padding-block: 12px; flex-wrap: wrap; }
-    .menu { display: none; }
-    nav {
-      position: static;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 18px;
-      width: 100%;
-      padding: 0;
-      margin-top: 8px;
-      border: none;
-      box-shadow: none;
-      order: 1;
+  @media (min-width: 901px) and (max-height: 746px) {
+    .sidebar { padding-block: 17px; }
+    .catalog { margin-top: 16px; }
+    ol, .menu { gap: 1px; }
+    .menu { padding-block: 10px; }
+  }
+  .mobile-cv { display: none; }
+  @media (max-width: 900px) {
+    .sidebar {
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 8px 24px; position: relative; height: auto; overflow: visible;
+      padding: 22px 0 0; border: none; border-bottom: 1px solid var(--line);
     }
-    nav a { padding: 8px 0; }
-    nav a[aria-current]::before { content: none; }
+    .sidebar > :global(.profile) { grid-column: 1/-1; }
+    .locale { top: 18px; }
+    .menu { grid-column: 2; grid-row: 2; display: flex; gap: 24px; margin: 0; padding: 0; border: none; }
+    .menu a, summary { padding: 0; font: 570 14px/1.4 var(--sans); min-height: 44px; letter-spacing: -.02em; }
+    .menu a:hover, .menu a[aria-current="location"] { color: var(--accent); background: none; }
+    .catalog { grid-column: 1; grid-row: 2; margin: 0; }
+    h2, .menu :global(svg), .stack-link span { display: none; }
+    summary { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    summary::-webkit-details-marker { display: none; }
+    summary :global(svg) { width: 14px; color: var(--accent); }
+    [open] summary, .picker:has([aria-current]) summary { color: var(--accent); }
+    [open] summary :global(svg) { transform: rotate(180deg); }
+    ol {
+      position: absolute; left: 0; top: 100%; z-index: 5;
+      width: min(292px, 100%); max-height: 65dvh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--edge); border-radius: 8px;
+      padding: 6px; box-shadow: 0 12px 32px #0008;
+    }
+    ol a { min-height: 44px; }
+    .picker:not(.ready) ol { position: static; width: 100%; }
+    .catalog:has(.picker[open]:not(.ready)) { grid-column: 1/-1; grid-row: 3; }
+  }
+  @media (max-width: 620px) {
+    .sidebar { grid-template-columns: auto 1fr; gap: 4px clamp(10px, 4.5vw, 24px); padding-top: 18px; }
+    .sidebar > :global(.resume) { display: none; }
+    .mobile-cv { display: block; border-top: 1px solid var(--line); color: var(--accent); }
+    .locale { top: 12px; gap: 7px; }
+    .menu { justify-content: space-between; gap: 6px; }
+    .menu a, summary { font-size: clamp(12px, 3.5vw, 14px); }
   }
 </style>
